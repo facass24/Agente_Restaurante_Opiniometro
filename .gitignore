@@ -1,0 +1,19 @@
+# Generado por el entrenamiento (se regenera con un comando)
+artifacts/*
+!artifacts/.gitkeep
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.ipynb_checkpoints/
+
+# Frontend
+frontend/node_modules/
+frontend/dist/
+
+# Local
+.env
+# Dataset crudo: se descarga con data/descargar_datos.py
+data/raw/*.csv

@@ -1,0 +1,30 @@
+# ==============================================================================
+# Dependencias del Proyecto Opiniómetro de Restaurantes
+# Compatible con Python 3.10, 3.11 y 3.12
+# ==============================================================================
+
+# Backend y API REST
+fastapi>=0.110.0
+uvicorn[standard]>=0.28.0
+python-multipart>=0.0.9
+pydantic>=2.0.0
+httpx>=0.27.0
+
+# Procesamiento de Lenguaje Natural (NLP)
+nltk>=3.8.1
+spacy>=3.7.0
+
+# Modelos y Ciencia de Datos
+scikit-learn>=1.3.0
+pandas>=2.0.0
+openpyxl>=3.1.0
+xlrd>=2.0.1
+numpy>=1.24.0
+joblib>=1.3.0
+PyYAML>=6.0.0
+matplotlib>=3.7.0
+jupyter>=1.0.0
+
+# Suite de Pruebas Automatizadas
+pytest>=8.0.0
+httpx2>=2.0 

@@ -31,8 +31,7 @@ LLM_FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "")
 MAX_RESENAS_POR_SOLICITUD = int(os.getenv("AGENTE_MAX_RESENAS", "10"))
 MAX_LLAMADAS_LLM = int(os.getenv("AGENTE_MAX_LLAMADAS_LLM", "8"))
 MAX_LLAMADAS_HERRAMIENTAS = int(os.getenv("AGENTE_MAX_LLAMADAS_HERRAMIENTAS", "6"))
-MAX_TOKENS_SALIDA = int(os.getenv("AGENTE_MAX_TOKENS_SALIDA", "500"))
-
+MAX_TOKENS_SALIDA = int(os.getenv("AGENTE_MAX_TOKENS_SALIDA", "1000"))
 
 def llm_configurado() -> bool:
     """Indica si hay proveedor, llave y modelo definidos."""

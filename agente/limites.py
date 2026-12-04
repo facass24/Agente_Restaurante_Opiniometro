@@ -87,6 +87,7 @@ class ClienteConLimites(ClienteBase):
             "llm",
             {"mensajes": len(mensajes), "max_tokens": max_tokens},
             {
+                "proveedor": respuesta.proveedor,
                 "modelo": respuesta.modelo,
                 "desde_cache": respuesta.desde_cache,
                 "tokens_entrada": respuesta.tokens_entrada,

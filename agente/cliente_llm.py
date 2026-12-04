@@ -36,6 +36,7 @@ class ClienteLLM(ClienteBase):
         max_intentos: int = 4,
         espera_base: float = 1.0,
         espera_maxima: float = 30.0,
+        espera_aceptable: Optional[float] = None,
         timeout: float = 30.0,
         transporte: Optional[httpx.BaseTransport] = None,
         dormir: Callable[[float], None] = time.sleep,
@@ -55,6 +56,7 @@ class ClienteLLM(ClienteBase):
         self.max_intentos = max_intentos
         self.espera_base = espera_base
         self.espera_maxima = espera_maxima
+        self.espera_aceptable = espera_aceptable
         self.timeout = timeout
         self.transporte = transporte
         self.dormir = dormir
@@ -134,12 +136,19 @@ class ClienteLLM(ClienteBase):
                     return self._interpretar(respuesta_http)
                 if respuesta_http.status_code not in CODIGOS_REINTENTABLES:
                     raise ErrorLLM(
-                        f"El proveedor rechazó la petición (HTTP {respuesta_http.status_code})."
+                        f"El proveedor rechazó la petición (HTTP {respuesta_http.status_code}).",
+                        codigo_http=respuesta_http.status_code,
                     )
                 ultimo_motivo = f"HTTP {respuesta_http.status_code}"
                 espera = self._espera_indicada(respuesta_http, espera)
 
             if intento < self.max_intentos:
+                if self.espera_aceptable is not None and espera > self.espera_aceptable:
+                    # Esperar tanto bloquearía la demo: mejor ceder la solicitud al respaldo.
+                    raise ErrorLLM(
+                        f"El proveedor pide esperar {espera:.0f} s ({ultimo_motivo}).",
+                        reintentable=True,
+                    )
                 self.dormir(espera)
 
         raise ErrorLLM(
@@ -189,6 +198,7 @@ class ClienteLLM(ClienteBase):
         return RespuestaLLM(
             texto=texto or "",
             modelo=self.modelo,
+            proveedor=self.proveedor,
             tokens_entrada=int(uso.get("prompt_tokens", 0)),
             tokens_salida=int(uso.get("completion_tokens", 0)),
         )

@@ -39,4 +39,4 @@ class ClienteSimulado(ClienteBase):
         if not self.guion:
             raise ErrorLLM("El guion del cliente simulado se agotó.")
 
-        return RespuestaLLM(texto=self.guion.pop(0), modelo=self.modelo)
+        return RespuestaLLM(texto=self.guion.pop(0), modelo=self.modelo, proveedor="simulado")

@@ -1,7 +1,7 @@
 """Modelos Pydantic y contrato común de los clientes LLM del agente."""
 
 from abc import ABC, abstractmethod
-from typing import List, Literal
+from typing import List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -27,6 +27,7 @@ class RespuestaLLM(BaseModel):
 
     texto: str
     modelo: str
+    proveedor: str = ""
     desde_cache: bool = False
     tokens_entrada: int = 0
     tokens_salida: int = 0
@@ -35,10 +36,16 @@ class RespuestaLLM(BaseModel):
 class ErrorLLM(Exception):
     """Único tipo de fallo que el agente debe atrapar al hablar con un LLM."""
 
-    def __init__(self, mensaje: str, reintentable: bool = False) -> None:
+    def __init__(
+        self,
+        mensaje: str,
+        reintentable: bool = False,
+        codigo_http: Optional[int] = None,
+    ) -> None:
         super().__init__(mensaje)
         self.mensaje = mensaje
         self.reintentable = reintentable
+        self.codigo_http = codigo_http  # código HTTP del proveedor, si lo hubo
 
 
 class ClienteBase(ABC):

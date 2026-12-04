@@ -49,6 +49,7 @@ class ClienteGemini(ClienteLLM):
         return RespuestaLLM(
             texto=texto,
             modelo=self.modelo,
+            proveedor=self.proveedor,
             tokens_entrada=int(uso.get("promptTokenCount", 0)),
             tokens_salida=int(uso.get("candidatesTokenCount", 0)),
         )

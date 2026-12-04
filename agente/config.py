@@ -17,6 +17,8 @@ AGENTE_DIR.mkdir(parents=True, exist_ok=True)
 LLM_PROVIDER = os.getenv("LLM_PROVIDER", "")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
 LLM_MODEL = os.getenv("LLM_MODEL", "")
+# Opcional: URL completa del endpoint, si el proveedor no está en la lista de cliente_llm.py.
+LLM_BASE_URL = os.getenv("LLM_BASE_URL", "")
 
 
 def llm_configurado() -> bool:

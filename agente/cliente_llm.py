@@ -43,7 +43,13 @@ class ClienteLLM(ClienteBase):
         self.proveedor = (proveedor if proveedor is not None else config.LLM_PROVIDER).lower()
         self.api_key = api_key if api_key is not None else config.LLM_API_KEY
         self.modelo = modelo if modelo is not None else config.LLM_MODEL
-        self.url = url or config.LLM_BASE_URL or URLS_PROVEEDORES.get(self.proveedor, "")
+        # LLM_BASE_URL del .env aplica solo al cliente que lee su configuración del principal.
+        usa_config_principal = proveedor is None
+        self.url = (
+            url
+            or (config.LLM_BASE_URL if usa_config_principal else "")
+            or URLS_PROVEEDORES.get(self.proveedor, "")
+        )
         self.cache_dir = Path(cache_dir) if cache_dir else config.AGENTE_DIR / "cache"
         self.cache_dir.mkdir(parents=True, exist_ok=True)
         self.max_intentos = max_intentos
@@ -105,7 +111,7 @@ class ClienteLLM(ClienteBase):
             raise ErrorLLM("Falta la llave del LLM (LLM_API_KEY en el archivo .env).")
         if not self.modelo:
             raise ErrorLLM("Falta el modelo del LLM (LLM_MODEL en el archivo .env).")
-        if not self.url:
+        if not self._resolver_url():
             raise ErrorLLM(
                 f"No se conoce la URL del proveedor '{self.proveedor}'. "
                 "Define LLM_PROVIDER o LLM_BASE_URL en el archivo .env."
@@ -151,19 +157,27 @@ class ClienteLLM(ClienteBase):
                 pass
         return por_defecto
 
-    # ---------- Todo lo que depende del proveedor está en estos dos métodos ----------
+    # ---------- Todo lo que depende del proveedor está en estos tres métodos ----------
+    def _resolver_url(self) -> str:
+        return self.url
+
     def _enviar(
         self, mensajes: List[Mensaje], max_tokens: int, temperatura: float
     ) -> httpx.Response:
         cuerpo = {
             "model": self.modelo,
             "messages": [{"role": m.rol, "content": m.contenido} for m in mensajes],
-            "max_tokens": max_tokens,
+            "max_completion_tokens": max_tokens,
             "temperature": temperatura,
         }
+        if "gpt-oss" in self.modelo:
+            # Modelos de razonamiento de Groq: poco razonamiento = menos tokens gastados
+            # (el razonamiento cuenta contra el tope) y respuestas más rápidas.
+            cuerpo["reasoning_effort"] = "low"
+            cuerpo["include_reasoning"] = False
         cabeceras = {"Authorization": f"Bearer {self.api_key}"}
         with httpx.Client(transport=self.transporte, timeout=self.timeout) as cliente:
-            return cliente.post(self.url, json=cuerpo, headers=cabeceras)
+            return cliente.post(self._resolver_url(), json=cuerpo, headers=cabeceras)
 
     def _interpretar(self, respuesta_http: httpx.Response) -> RespuestaLLM:
         try:

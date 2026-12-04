@@ -128,3 +128,14 @@ def test_respuesta_con_formato_inesperado(tmp_path):
     cliente, _, _ = _cliente(tmp_path, [(200, {"otra_cosa": 1}, {})])
     with pytest.raises(ErrorLLM):
         cliente.completar(MENSAJES)
+
+
+def test_con_un_modelo_de_razonamiento_pide_poco_razonamiento(tmp_path):
+    import json
+
+    cliente, peticiones, _ = _cliente(tmp_path, [(200, CUERPO_OK, {})])
+    cliente.modelo = "openai/gpt-oss-120b"
+    cliente.completar(MENSAJES)
+    cuerpo = json.loads(peticiones[0].content)
+    assert cuerpo["reasoning_effort"] == "low"
+    assert cuerpo["max_completion_tokens"] == 500

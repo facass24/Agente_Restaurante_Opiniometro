@@ -6,5 +6,5 @@ def test_estado_agente_responde(client):
     assert respuesta.status_code == 200
     datos = respuesta.json()
     assert datos["disponible"] is True
-    assert isinstance(datos["herramientas"], list)
+    assert "predecir" in datos["herramientas"]
     assert isinstance(datos["llm_configurado"], bool)

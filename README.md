@@ -100,3 +100,29 @@ las librerías están fijadas en `requirements.txt`.
 ## Autoría
 
 Ver `CONTRIBUCIONES.md`. Uso de asistentes de IA declarado en `docs/informe_modelado.md`.
+
+## Versión del proyecto base
+
+Este repositorio parte del proyecto grupal del primer parcial: https://github.com/facass24/Restaurantes_Opiniometro
+(commit de origen: `COMPLETAR`, copiado el 3 de diciembre de 2026). Todo lo que está en
+`agente/`, las rutas `/api/v1/agente/*` y los tests de `tests/agente/` es trabajo individual
+posterior a esa versión. Detalle en `CONTRIBUCIONES.md`.
+
+## Agente de reputación del restaurante
+
+Agente que atiende reseñas negativas: clasifica con el modelo del primer parcial, detecta tema y
+urgencia, y prepara un borrador de respuesta que una persona revisa.
+
+### Configuración
+
+1. Copia `.env.example` a `.env` y completa las llaves (Groq para el principal y el ligero,
+   Gemini para el respaldo).
+2. Define `RESTAURANTE_NOMBRE` y `RESTAURANTE_CONTACTO` (canal directo para quejas de higiene o salud).
+3. El `.env` no se sube a Git.
+
+### Ejecutar y probar
+
+    python -m uvicorn api.main:app --reload     # API en http://127.0.0.1:8000/docs
+    python -m pytest -q                          # pruebas (el agente usa clientes simulados)
+
+Endpoint principal: `POST /api/v1/agente/mensaje`. Estado: `GET /api/v1/agente/estado`.

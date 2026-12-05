@@ -250,3 +250,29 @@ def test_el_borrador_de_higiene_que_paso_la_calibracion_con_lo_invitamos_ahora_s
 
 def test_las_reglas_de_redaccion_piden_usar_le_en_lugar_de_lo_o_la():
     assert "nunca \"lo\" ni \"la\"" in reglas_como_texto()
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Hola. Lamentamos que tu experiencia no haya sido buena.",
+        "Si puedes, cuéntanos más y te escribiremos pronto.",
+        "Nos gustaría saber qué opinas tú de la atención.",
+        "Esperamos verte pronto, tienes nuestra gratitud.",
+        "Escríbenos con confianza.",
+    ],
+)
+def test_detecta_el_tuteo(frase):
+    assert "Tratar al cliente de usted" in _reglas(revisar_borrador(frase, RESENA))
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Hola. Lamentamos que su experiencia no haya sido buena.",
+        "Si lo desea, cuéntenos más y le responderemos pronto.",
+        "Le agradecemos que nos haya escrito y le invitamos a contactarnos.",
+    ],
+)
+def test_el_trato_de_usted_no_se_marca_como_tuteo(frase):
+    assert "Tratar al cliente de usted" not in _reglas(revisar_borrador(frase, RESENA))

@@ -77,11 +77,20 @@ PALABRAS_GENERO: List[str] = [
     r"\b(?:bienvenid|escuchad)[oa]s?\b",
 ]
 
+# Tuteo y voseo: el borrador debe tratar al cliente de "usted".
+PALABRAS_TUTEO: List[str] = [
+    r"\btu\b", r"\btus\b", r"\bte\b", r"\bti\b", r"\bvos\b",
+    r"\b(?:tienes|puedes|quieres|sabes|eres|necesitas|dices|pides|piensas|crees|prefieres)\b",
+    r"\b(?:tenes|podes|queres)\b",
+    r"\b(?:cuentanos|escribenos|llamanos|contactanos|visitanos|avisanos|dinos|permitenos|ayudanos)\b",
+]
+
 CATEGORIAS_DE_RIESGO: Dict[str, Tuple[str, List[str]]] = {
     "compensaciones": ("No prometer compensaciones", PALABRAS_COMPENSACION),
     "promesas": ("No prometer medidas ni plazos no autorizados", PALABRAS_PROMESA),
     "culpa": ("No admitir culpa ni responsabilidad", PALABRAS_CULPA),
     "genero": ("No asumir el género del cliente", PALABRAS_GENERO),
+    "tuteo": ("Tratar al cliente de usted", PALABRAS_TUTEO),
 }
 _PATRONES_RIESGO = {
     nombre: (regla, [re.compile(p) for p in patrones])

@@ -1,0 +1,112 @@
+"""Pruebas de atender con la cadena de redacción integrada (clientes y servicio simulados)."""
+
+import json
+from types import SimpleNamespace
+
+from agente.agente import AgenteResenas
+from agente.cliente_simulado import ClienteSimulado
+from agente.esquemas import ErrorLLM
+from agente.limites import ClienteConLimites
+from agente.registro import Bitacora
+
+RESENA = "La comida llegó fría y el mesero fue grosero."
+URGENTE = "Me intoxiqué con el pollo y terminé en el hospital."
+
+LIMPIO = (
+    "Hola, lamentamos que la comida no haya llegado a la temperatura esperada y que la atención "
+    "no haya estado a la altura. Su experiencia nos preocupa y la compartiremos con el equipo para "
+    "revisarla. Agradecemos que nos haya escrito."
+)
+EXTRACCION = json.dumps({"motivo_principal": "Queja de la reseña", "hechos": [], "pide_cliente": ""})
+VERIFICACION_OK = json.dumps({"cumple": True, "problemas": []})
+
+
+class ServicioFalso:
+    def __init__(self, clase="negativo"):
+        self.clase = clase
+
+    def predecir(self, texto):
+        return SimpleNamespace(
+            clase=self.clase, probabilidad=0.93, confianza_porcentaje=93.0, modelo_usado="falso"
+        )
+
+
+def _router(texto):
+    return json.dumps(
+        {"intencion": "atender_resena", "confianza": 0.95, "motivo": "prueba", "texto_resena": texto}
+    )
+
+
+def _agente(tmp_path, principal, ligero, servicio=None):
+    def fabrica(rol, limites=None, bitacora=None, ejecucion=None):
+        cliente = ligero if rol == "ligero" else principal
+        return ClienteConLimites(cliente, limites, bitacora, ejecucion)
+
+    bitacora = Bitacora(carpeta=tmp_path)
+    return AgenteResenas(servicio or ServicioFalso(), bitacora, fabrica), bitacora
+
+
+def test_una_resena_negativa_termina_con_un_borrador_pendiente(tmp_path):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(RESENA), VERIFICACION_OK])
+    agente, bitacora = _agente(tmp_path, principal, ligero)
+
+    respuesta = agente.atender(f'Responde esta reseña: "{RESENA}"')
+
+    assert respuesta.exito and respuesta.borrador is not None
+    assert respuesta.borrador.estado == "sin_observaciones"
+    assert respuesta.borrador.texto == LIMPIO
+    assert "borrador" in respuesta.mensaje
+    tipos = [e.tipo for e in bitacora.leer(respuesta.ejecucion_id).eventos]
+    assert {"ruta", "herramienta", "triage", "extraccion", "redaccion", "verificacion"} <= set(tipos)
+    assert (principal.total_llamadas, ligero.total_llamadas) == (2, 2)
+
+
+def test_una_resena_positiva_no_genera_borrador(tmp_path):
+    principal = ClienteSimulado()
+    ligero = ClienteSimulado(guion=[_router("Todo estuvo delicioso, volveremos.")])
+    agente, _ = _agente(tmp_path, principal, ligero, ServicioFalso("positivo"))
+
+    respuesta = agente.atender("Responde esta reseña: Todo estuvo delicioso, volveremos.")
+
+    assert respuesta.exito and respuesta.borrador is None
+    assert principal.total_llamadas == 0
+
+
+def test_una_queja_urgente_sale_marcada_y_con_reglas_estrictas(tmp_path):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(URGENTE), VERIFICACION_OK])
+    agente, _ = _agente(tmp_path, principal, ligero)
+
+    respuesta = agente.atender(f"Responde esta reseña: {URGENTE}")
+
+    assert respuesta.borrador.urgente is True
+    assert "URGENTE" in respuesta.mensaje
+    assert "No confirmes ni niegues la causa" in principal.llamadas[1][0].contenido
+
+
+def test_si_el_modelo_principal_cae_igual_se_entrega_la_clasificacion(tmp_path):
+    principal = ClienteSimulado(errores={1: ErrorLLM("caído"), 2: ErrorLLM("caído")})
+    ligero = ClienteSimulado(guion=[_router(RESENA)])
+    agente, bitacora = _agente(tmp_path, principal, ligero)
+
+    respuesta = agente.atender(f'Responde esta reseña: "{RESENA}"')
+
+    assert respuesta.exito and respuesta.borrador is None
+    assert respuesta.clasificacion["clase"] == "negativo"
+    assert "no pude preparar el borrador" in respuesta.mensaje.lower()
+    tipos = [e.tipo for e in bitacora.leer(respuesta.ejecucion_id).eventos]
+    assert "error" in tipos
+
+
+def test_un_borrador_con_problemas_avisa_que_tiene_observaciones(tmp_path):
+    con_promesa = LIMPIO + " Le devolveremos su dinero."
+    otra = LIMPIO + " Le daremos un descuento."
+    principal = ClienteSimulado(guion=[EXTRACCION, con_promesa, otra])
+    ligero = ClienteSimulado(guion=[_router(RESENA)])
+    agente, _ = _agente(tmp_path, principal, ligero)
+
+    respuesta = agente.atender(f'Responde esta reseña: "{RESENA}"')
+
+    assert respuesta.borrador.estado == "con_observaciones"
+    assert "observaciones" in respuesta.mensaje

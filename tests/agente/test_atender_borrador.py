@@ -110,3 +110,24 @@ def test_un_borrador_con_problemas_avisa_que_tiene_observaciones(tmp_path):
 
     assert respuesta.borrador.estado == "con_observaciones"
     assert "observaciones" in respuesta.mensaje
+
+
+def test_el_peor_caso_de_toda_la_solicitud_usa_siete_llamadas(tmp_path):
+    """Router, triage, extraer, redactar, verificar, reescribir y verificar de nuevo."""
+    from agente import config
+
+    texto = "No volveré jamás a este lugar, una decepción total."
+    triage_llm = json.dumps({"temas": ["otros"], "urgente": False, "motivo": "prueba"})
+    no_cumple = json.dumps(
+        {"cumple": False, "problemas": [{"regla": "Tono", "detalle": "suena defensivo"}]}
+    )
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(texto), triage_llm, no_cumple, VERIFICACION_OK])
+    agente, _ = _agente(tmp_path, principal, ligero)
+
+    respuesta = agente.atender(f"Responde esta reseña: {texto}")
+
+    total = principal.total_llamadas + ligero.total_llamadas
+    assert total == 7
+    assert total <= config.MAX_LLAMADAS_LLM
+    assert respuesta.exito and respuesta.borrador.intentos == 2

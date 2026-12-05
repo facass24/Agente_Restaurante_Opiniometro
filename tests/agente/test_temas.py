@@ -86,3 +86,27 @@ def test_asqueroso_se_refiere_a_la_comida_no_a_la_higiene():
     encontrados = buscar_temas("El pollo estaba asqueroso, con consistencia de látex")
     assert "higiene_salud" not in encontrados
     assert "comida" in encontrados
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "Lamentablemente acabé con una infección estomacal muy fuerte",
+        "El lugar me dio un parásito",
+        "Tuve gastritis después de cenar",
+        "Me cayó una indigestión terrible",
+    ],
+)
+def test_detecta_otras_formas_de_enfermedad(texto):
+    assert "higiene_salud" in buscar_temas(texto)
+
+
+@pytest.mark.parametrize(
+    "texto",
+    [
+        "El menú dice picante pero es súper picosa, hasta el estómago me ardió",
+        "No malgastes tu estómago en este lugar",
+        "Es un dolor llegar hasta allí",
+    ],
+)
+def test_expresiones_con_estomago_o_dolor_no_son_urgentes(texto):
+    assert "higiene_salud" not in buscar_temas(texto)

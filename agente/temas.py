@@ -27,6 +27,7 @@ PALABRAS_POR_TEMA: Dict[str, List[str]] = {
     "higiene_salud": [
         "intoxic*", "intoxiq*", "intosic*", "intosiq*", "vomit*", "bomit*", "diarrea", "diarea",
         "nausea*", "enferm*",
+        "infeccion*", "estomacal*", "parasito*", "gastritis", "gastroenteritis", "indigestion",
         "me cayo mal", "me cayo pesado", "me hizo mal", "me hizo dano", "me dolio el estomago",
         "me senti mal", "me senti muy mal", "me puse mal", "malestar*", "mareo*", "me dio dolor",
         "dolor de estomago", "dolor de barriga", "dolor de panza", "hospital", "emergencia",

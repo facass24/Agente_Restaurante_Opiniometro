@@ -1,7 +1,7 @@
 """Modelos Pydantic y contrato común de los clientes LLM del agente."""
 
 from abc import ABC, abstractmethod
-from typing import List, Literal, Optional
+from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import BaseModel, Field
 
@@ -59,3 +59,32 @@ class ClienteBase(ABC):
         temperatura: float = 0.2,
     ) -> RespuestaLLM:
         """Envía los mensajes al LLM y devuelve su respuesta."""
+
+
+Intencion = Literal["atender_resena", "incompleta", "fuera_de_alcance"]
+
+
+class DecisionRouter(BaseModel):
+    """Lo que decide el router sobre una solicitud."""
+
+    intencion: Intencion
+    confianza: float = Field(..., ge=0.0, le=1.0)
+    motivo: str = ""
+    texto_resena: Optional[str] = None  # solo si la intención es atender_resena
+
+
+class SolicitudAgente(BaseModel):
+    """Lo que el usuario le manda al agente."""
+
+    mensaje: str = Field(..., max_length=6000, description="Mensaje libre del usuario.")
+
+
+class RespuestaAgente(BaseModel):
+    """Lo que el agente le devuelve al usuario."""
+
+    ejecucion_id: str
+    exito: bool = True
+    ruta: Optional[Intencion] = None  # None si falló antes de decidir la ruta
+    mensaje: str
+    requiere_informacion: bool = False
+    clasificacion: Optional[Dict[str, Any]] = None

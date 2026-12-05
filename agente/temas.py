@@ -31,7 +31,7 @@ PALABRAS_POR_TEMA: Dict[str, List[str]] = {
         "me senti mal", "me senti muy mal", "me puse mal", "malestar*", "mareo*", "me dio dolor",
         "dolor de estomago", "dolor de barriga", "dolor de panza", "hospital", "emergencia",
         "cucaracha*", "rata", "ratas", "raton", "ratones", "mosca*", "insecto*", "gusano*",
-        "pelo", "pelos", "cabello*", "sucio*", "sucia*", "mugre", "mugroso*", "asquer*", "asco",
+        "pelo", "pelos", "cabello*", "sucio*", "sucia*", "mugre", "mugroso*", 
         "podrid*", "descompuest*", "vencid*", "caducad*", "crudo*", "cruda*", "mal olor",
         "huele mal", "apestaba", "contamin*", "higiene", "alergi*",
     ],
@@ -56,12 +56,22 @@ PALABRAS_POR_TEMA: Dict[str, List[str]] = {
         "comida", "plato*", "sabor", "sazon", "salado", "salada", "desabrid*", "insipid*",
         "frio", "fria", "frios", "frias", "quemad*", "seco", "seca", "duro", "dura", "grasos*",
         "porcion*", "ingrediente*", "bebida*", "jugo*", "cafe", "carne", "pollo", "pescado",
+        "asquer*", "asco",
     ],
     "precio": [
         "caro", "cara", "caros", "caras", "carisim*", "precio*", "costo*", "costoso*", "cobraron",
         "cobro", "cobran", "excesiv*", "abusiv*", "sobreprecio", "estafa", "no vale", "bolivianos",
     ],
 }
+
+# Frases hechas o contextos que contienen palabras de las listas pero NO hablan del tema.
+# Se borran del texto (ya normalizado) antes de buscar palabras. Todo sin tildes y en minúsculas.
+FRASES_EXCLUIDAS: List[str] = [
+    r"\btom\w+ (?:el|de) pelo\b",  # "tomar el pelo", "tomarte el pelo", "tomadura de pelo"
+    r"\bpor un pelo\b",  # "por un pelo" = por muy poco
+    r"\b(?:retir|recog|levant|quit)\w* (?:\w+ ){0,2}sucio\w*",  # "no retiraron el plato sucio": es servicio
+]
+_PATRONES_EXCLUIDOS = [re.compile(frase) for frase in FRASES_EXCLUIDAS]
 
 
 def normalizar(texto: str) -> str:
@@ -80,6 +90,11 @@ _PATRONES = {
     tema: [(palabra, _compilar(palabra)) for palabra in palabras]
     for tema, palabras in PALABRAS_POR_TEMA.items()
 }
+
+def _quitar_frases_excluidas(normalizado: str) -> str:
+    for patron in _PATRONES_EXCLUIDOS:
+        normalizado = patron.sub(" ", normalizado)
+    return normalizado
 
 
 def buscar_temas(texto: str) -> Dict[str, List[str]]:

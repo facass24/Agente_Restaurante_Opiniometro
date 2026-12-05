@@ -114,3 +114,39 @@ def test_endpoint_mensaje(client, tmp_path):
 
 def test_endpoint_sin_mensaje_da_422(client):
     assert client.post("/api/v1/agente/mensaje", json={}).status_code == 422
+
+
+def test_negativa_incluye_triage_y_queda_en_la_bitacora(tmp_path):
+    agente, bitacora = _agente(tmp_path, _json("atender_resena", texto=RESENA))
+    respuesta = agente.atender(f'Responde esta reseña: "{RESENA}"')
+    assert respuesta.triage is not None
+    assert respuesta.triage.tema_principal == "trato_personal"
+    assert "Tema principal: trato del personal" in respuesta.mensaje
+    assert "triage" in [e.tipo for e in _eventos(bitacora, respuesta)]
+
+
+def test_queja_de_salud_se_marca_urgente(tmp_path):
+    texto = "Pedí pollo, me intoxiqué y pasé la noche con vómitos."
+    agente, _ = _agente(tmp_path, _json("atender_resena", texto=texto))
+    respuesta = agente.atender(f"Responde esta reseña: {texto}")
+    assert respuesta.triage.urgencia == "urgente"
+    assert "URGENTE" in respuesta.mensaje
+
+
+def test_positiva_con_palabra_de_salud_avisa_sin_borrador(tmp_path):
+    class ServicioPositivo:
+        def predecir(self, texto):
+            return SimpleNamespace(
+                clase="positivo", probabilidad=0.9, confianza_porcentaje=90.0, modelo_usado="falso"
+            )
+
+    texto = "Todo muy rico, pero después me enfermé del estómago."
+    simulado = ClienteSimulado(guion=[_json("atender_resena", texto=texto)])
+
+    def fabrica(rol, limites=None, bitacora=None, ejecucion=None):
+        return ClienteConLimites(simulado, limites, bitacora, ejecucion)
+
+    agente = AgenteResenas(ServicioPositivo(), Bitacora(carpeta=tmp_path), fabrica)
+    respuesta = agente.atender(f"Responde esta reseña: {texto}")
+    assert respuesta.triage.urgencia == "urgente"
+    assert "No preparé borrador" in respuesta.mensaje

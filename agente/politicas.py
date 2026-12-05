@@ -145,9 +145,17 @@ def revisar_borrador(
     if "**" in texto or "#" in texto or _LISTA.search(texto) or _EMOJI.search(texto):
         agregar("Texto plano", "Contiene listas, negritas, encabezados o emojis.")
 
-    # 4. Quejas urgentes: debe indicar el canal directo (si hay uno configurado)
-    if urgente and contacto.strip() and normalizar(contacto) not in normalizado:
-        agregar("Canal directo", f"No menciona el canal de contacto \"{contacto}\".")
+    # 4. Quejas urgentes: debe indicar el canal directo
+    if urgente:
+        if not contacto.strip():
+            # Sin contacto configurado no se inventa ninguno: se avisa a la persona que revisa.
+            agregar(
+                "Canal directo",
+                "No hay canal de contacto configurado (RESTAURANTE_CONTACTO está vacío).",
+                gravedad="aviso",
+            )
+        elif normalizar(contacto) not in normalizado:
+            agregar("Canal directo", f"No menciona el canal de contacto \"{contacto}\".")
 
     # 5. Longitud: solo aviso, para no gastar una reescritura por una oración de más
     oraciones = contar_oraciones(texto)

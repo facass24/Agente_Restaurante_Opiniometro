@@ -252,3 +252,19 @@ def test_un_aviso_de_longitud_no_provoca_reescritura_pero_se_muestra(tmp_path):
     assert borrador.verificacion.aprobado
     assert borrador.estado == "con_observaciones"  # el aviso queda visible para la persona
     assert borrador.verificacion.problemas[0].gravedad == "aviso"
+
+
+def test_una_queja_urgente_sin_contacto_configurado_sale_con_observaciones(tmp_path, monkeypatch):
+    monkeypatch.setattr(config, "RESTAURANTE_CONTACTO", "")
+    principal = ClienteSimulado(guion=[_extraccion(), LIMPIO])
+    ligero = ClienteSimulado(guion=[_verificacion()])
+    cadena, _, _ = _cadena(tmp_path, principal, ligero)
+
+    borrador = cadena.redactar(RESENA, "higiene o salud", urgente=True)
+
+    assert borrador.intentos == 1  # un aviso no obliga a reescribir
+    assert borrador.estado == "con_observaciones"
+    assert any(
+        p.regla == "Canal directo" and p.gravedad == "aviso"
+        for p in borrador.verificacion.problemas
+    )

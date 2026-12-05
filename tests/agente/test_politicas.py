@@ -140,8 +140,15 @@ def test_una_queja_urgente_debe_mencionar_el_canal_directo():
     assert "Canal directo" not in _reglas(con_canal)
 
 
-def test_sin_canal_configurado_no_se_exige_ninguno():
+def test_sin_canal_configurado_avisa_sin_bloquear():
     problemas = revisar_borrador(BORRADOR_LIMPIO, RESENA, urgente=True, contacto="")
+    canal = [p for p in problemas if p.regla == "Canal directo"]
+    assert canal and canal[0].gravedad == "aviso"
+    assert not hay_bloqueantes(problemas)
+
+
+def test_sin_canal_configurado_no_avisa_si_la_queja_no_es_urgente():
+    problemas = revisar_borrador(BORRADOR_LIMPIO, RESENA, urgente=False, contacto="")
     assert "Canal directo" not in _reglas(problemas)
 
 

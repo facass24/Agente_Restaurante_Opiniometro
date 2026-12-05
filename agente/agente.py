@@ -3,11 +3,13 @@
 from typing import Callable, Optional
 
 from agente.config import llm_configurado
-from agente.errores import ErrorAgente, ErrorHerramienta, ErrorValidacion
+from agente.cadena import CadenaRedaccion
+from agente.errores import ErrorAgente, ErrorHerramienta, ErrorLimite, ErrorValidacion
 
 from agente.esquemas import (
     ClienteBase,
     DecisionRouter,
+    BorradorRespuesta,
     ErrorLLM,
     EstadoAgenteResponse,
     RespuestaAgente,
@@ -28,7 +30,7 @@ MENSAJE_INCOMPLETA = (
 )
 MENSAJE_FUERA_DE_ALCANCE = (
     "Solo puedo ayudarte con reseñas de tu restaurante: clasificar si son positivas o negativas "
-    "y, más adelante, preparar una respuesta para el cliente. Pásame el texto de una reseña."
+    "y preparar un borrador de respuesta para las negativas. Pásame el texto de una reseña."
 )
 
 ETIQUETAS_TEMA = {
@@ -79,6 +81,9 @@ class AgenteResenas:
         cliente_ligero = self._fabrica_clientes(
             "ligero", limites=limites, bitacora=self.bitacora, ejecucion=ejecucion
         )
+        cliente_principal = self._fabrica_clientes(
+            "principal", limites=limites, bitacora=self.bitacora, ejecucion=ejecucion
+        )
         ejecutor = EjecutorHerramientas(
             self.herramientas.values(), limites, self.bitacora, ejecucion
         )
@@ -86,7 +91,9 @@ class AgenteResenas:
         try:
             decision = Router(cliente_ligero).decidir(mensaje)
             self.bitacora.registrar(ejecucion, "ruta", "router", resultado=decision.model_dump())
-            respuesta = self._seguir_ruta(decision, ejecutor, ejecucion, cliente_ligero)                        
+            respuesta = self._seguir_ruta(
+                decision, ejecutor, ejecucion, cliente_ligero, cliente_principal
+            )                        
         except ErrorLLM as error:
             respuesta = self._fallo(ejecucion, MENSAJE_LLM_NO_DISPONIBLE, error.mensaje)
         except ErrorAgente as error:  # topes alcanzados u otro fallo controlado
@@ -102,6 +109,7 @@ class AgenteResenas:
         ejecutor: EjecutorHerramientas,
         ejecucion: Ejecucion,
         cliente_ligero: ClienteBase,
+        cliente_principal: ClienteBase,
     ) -> RespuestaAgente:
         if decision.intencion == "incompleta":
             return RespuestaAgente(
@@ -134,17 +142,38 @@ class AgenteResenas:
         if triage is not None:
             self.bitacora.registrar(ejecucion, "triage", "triage", resultado=triage.model_dump())
 
+        borrador: Optional[BorradorRespuesta] = None
+        aviso = ""
+        if negativa:
+            tema = ETIQUETAS_TEMA[triage.tema_principal] if triage else ETIQUETAS_TEMA["otros"]
+            urgente = triage is not None and triage.urgencia == "urgente"
+            cadena = CadenaRedaccion(cliente_principal, cliente_ligero, self.bitacora, ejecucion)
+            try:
+                borrador = cadena.redactar(decision.texto_resena, tema, urgente)
+            except ErrorLLM as error:
+                self.bitacora.registrar(ejecucion, "error", "cadena", resultado=error.mensaje)
+                aviso = "No pude preparar el borrador porque el modelo de lenguaje no está disponible."
+            except ErrorLimite as error:
+                self.bitacora.registrar(ejecucion, "error", "cadena", resultado=error.mensaje)
+                aviso = f"No pude preparar el borrador: {error.mensaje}"
+
         return RespuestaAgente(
             ejecucion_id=ejecucion.id,
             ruta="atender_resena",
-            mensaje=self._mensaje_clasificacion(clasificacion, triage),
+            mensaje=self._mensaje_clasificacion(clasificacion, triage, borrador, aviso),
             clasificacion=clasificacion,
             triage=triage,
+            borrador=borrador,
         )
 
 
     @staticmethod
-    def _mensaje_clasificacion(clasificacion: dict, triage: Optional[ResultadoTriage]) -> str:
+    def _mensaje_clasificacion(
+        clasificacion: dict,
+        triage: Optional[ResultadoTriage],
+        borrador: Optional[BorradorRespuesta] = None,
+        aviso: str = "",
+    ) -> str:
         partes = [
             f"El clasificador marcó la reseña como {clasificacion['clase']} "
             f"({clasificacion['confianza_porcentaje']:.1f}% de confianza)."
@@ -159,8 +188,14 @@ class AgenteResenas:
                 partes.append("URGENTE: menciona posibles problemas de higiene o salud.")
             if clasificacion["clase"] == "positivo":
                 partes.append(
-                    "Aunque salió positiva, conviene revisarla. No preparé borrador; pídemelo si lo necesitas."
+                    "Aunque salió positiva, conviene revisarla. No preparé borrador porque solo respondo reseñas negativas."
                 )
+        if borrador is not None:
+            partes.append("Preparé un borrador de respuesta, pendiente de aprobación.")
+            if borrador.estado == "con_observaciones":
+                partes.append("Tiene observaciones: revísalo con cuidado antes de aprobarlo.")
+        if aviso:
+            partes.append(aviso)
         return " ".join(partes)
 
 

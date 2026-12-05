@@ -27,6 +27,12 @@ LLM_FALLBACK_API_KEY = os.getenv("LLM_FALLBACK_API_KEY", "")
 LLM_FALLBACK_MODEL = os.getenv("LLM_FALLBACK_MODEL", "")
 
 
+# Datos del restaurante que usan los borradores de respuesta.
+RESTAURANTE_NOMBRE = os.getenv("RESTAURANTE_NOMBRE", "el restaurante")
+# Canal directo (teléfono o correo) que se ofrece en quejas de higiene o salud.
+RESTAURANTE_CONTACTO = os.getenv("RESTAURANTE_CONTACTO", "")
+
+
 # Topes por solicitud (propuestas; se pueden ajustar desde el .env).
 MAX_RESENAS_POR_SOLICITUD = int(os.getenv("AGENTE_MAX_RESENAS", "10"))
 MAX_LLAMADAS_LLM = int(os.getenv("AGENTE_MAX_LLAMADAS_LLM", "8"))

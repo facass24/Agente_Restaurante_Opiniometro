@@ -108,3 +108,44 @@ class RespuestaAgente(BaseModel):
     clasificacion: Optional[Dict[str, Any]] = None
 
     triage: Optional[ResultadoTriage] = None
+    borrador: Optional["BorradorRespuesta"] = None
+
+
+# ---------- Cadena de redacción (Fase 5) ----------
+class QuejaExtraida(BaseModel):
+    """Lo que el primer eslabón entiende de la reseña."""
+
+    motivo_principal: str
+    hechos: List[str] = Field(default_factory=list)  # solo hechos que la reseña menciona
+    pide_cliente: str = ""  # lo que el cliente pide o espera, si lo dice
+    degradada: bool = False  # True si falló la extracción y se usó la reseña tal cual
+
+
+class Problema(BaseModel):
+    """Una regla de redacción que el borrador incumple."""
+
+    regla: str
+    detalle: str
+    origen: Literal["codigo", "llm"]
+    # Los bloqueantes provocan la reescritura; los avisos solo se muestran a la persona.
+    gravedad: Literal["bloqueante", "aviso"] = "bloqueante"
+
+
+class ResultadoVerificacion(BaseModel):
+    aprobado: bool
+    problemas: List[Problema] = Field(default_factory=list)
+    incompleta: bool = False  # el modelo ligero no pudo revisar: solo hubo revisión por código
+
+
+class BorradorRespuesta(BaseModel):
+    """Borrador de respuesta al cliente. Se guarda tal cual para la aprobación humana (Fase 6)."""
+
+    id: str
+    texto: str
+    estado: Literal["sin_observaciones", "con_observaciones"]
+    urgente: bool = False
+    verificacion: ResultadoVerificacion
+    intentos: int = 1  # 1 = salió a la primera; 2 = hubo una reescritura
+
+
+RespuestaAgente.model_rebuild()

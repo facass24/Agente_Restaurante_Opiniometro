@@ -19,7 +19,8 @@ REGLAS_REDACCION: List[str] = [
     "No prometas medidas concretas ni plazos que nadie haya autorizado "
     "(por ejemplo \"tomaremos medidas inmediatas\" o \"capacitaremos al personal\").",
     "No asumas el género del cliente: háblale de \"usted\", empieza con un saludo neutro como "
-    "\"Hola\" y evita \"estimado\", \"estimada\", \"señor\" y \"señora\".",
+    "\"Hola\" y evita \"estimado\", \"estimada\", \"señor\" y \"señora\". Para referirte a él o ella usa \"le\", "
+    "nunca \"lo\" ni \"la\" (por ejemplo \"le invitamos\", no \"lo invitamos\").",
     "No admitas culpa ni responsabilidad legal. Lamenta la experiencia sin confirmar que el "
     "restaurante cometió una falta.",
     "No inventes datos del incidente: usa solo lo que dice la reseña. No agregues cifras, "
@@ -71,6 +72,9 @@ PALABRAS_GENERO: List[str] = [
     r"\bestimad[oa]s?\b", r"\bsenor(?:a|es|as|ita)?\b",
     r"\b(?:invitar|contactar|atender|recibir|esperar|ver|visitar|acompanar)l[oa]s?\b",
     r"\b(?:decepcionad|molest|insatisfech|disgustad|ofendid|incomod|frustrad|enojad)[oa]s?\b",
+    # "lo invitamos", "la contactaremos": el objeto directo delata el género (solo formas en "nosotros")
+    r"\b(?:lo|la|los|las) (?:invit|contact|atend|recib|esper|visit|llam|acompan)\w*mos\b",
+    r"\b(?:bienvenid|escuchad)[oa]s?\b",
 ]
 
 CATEGORIAS_DE_RIESGO: Dict[str, Tuple[str, List[str]]] = {

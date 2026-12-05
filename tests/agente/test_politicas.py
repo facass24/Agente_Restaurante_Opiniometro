@@ -200,3 +200,53 @@ def test_el_borrador_se_puede_guardar_y_leer_como_json():
 def test_la_queja_extraida_se_marca_degradada_si_se_uso_la_resena():
     queja = QuejaExtraida(motivo_principal=RESENA, degradada=True)
     assert queja.degradada and queja.hechos == []
+
+# ---------- Regresión: hallazgos de la calibración con el modelo real ----------
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Lo invitamos a contactarnos directamente.",
+        "La contactaremos pronto.",
+        "Esperamos que sea bienvenido de nuevo.",
+        "Queremos que se sienta escuchada.",
+    ],
+)
+def test_detecta_el_genero_en_verbos_conjugados_y_adjetivos(frase):
+    problemas = revisar_borrador(f"{BORRADOR_LIMPIO} {frase}", RESENA)
+    assert "No asumir el género del cliente" in _reglas(problemas)
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Le invitamos a contactarnos directamente.",
+        "Lamentamos que no haya sido lo esperado.",
+        "Le agradecemos que lo ocurrido nos haya llegado.",
+    ],
+)
+def test_el_trato_con_le_y_las_frases_con_lo_no_se_marcan(frase):
+    problemas = revisar_borrador(f"{BORRADOR_LIMPIO} {frase}", RESENA)
+    assert "No asumir el género del cliente" not in _reglas(problemas)
+
+
+def test_el_borrador_de_higiene_que_paso_la_calibracion_con_lo_invitamos_ahora_se_detecta():
+    resena = (
+        "La comida normal, mal olor. La comida estaba bien, pero nada especial. "
+        "había un mal olor en el aire (probablemente procedente de los inodoros)"
+    )
+    borrador = (
+        "Hola, lamentamos que su visita no haya cumplido con sus expectativas y que haya percibido "
+        "un olor desagradable en el ambiente. Valoramos mucho su salud y bienestar, y tomamos muy en "
+        "serio cualquier situación que pueda afectar la experiencia de nuestros comensales. Le "
+        "agradecemos que nos haya compartido su impresión y lo invitamos a contactarnos directamente "
+        "en contacto@restaurante-ejemplo.com para conversar al respecto."
+    )
+    problemas = revisar_borrador(
+        borrador, resena, urgente=True, contacto="contacto@restaurante-ejemplo.com"
+    )
+    assert hay_bloqueantes(problemas)
+    assert "No asumir el género del cliente" in _reglas(problemas)
+
+
+def test_las_reglas_de_redaccion_piden_usar_le_en_lugar_de_lo_o_la():
+    assert "nunca \"lo\" ni \"la\"" in reglas_como_texto()

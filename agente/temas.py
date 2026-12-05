@@ -99,7 +99,7 @@ def _quitar_frases_excluidas(normalizado: str) -> str:
 
 def buscar_temas(texto: str) -> Dict[str, List[str]]:
     """Devuelve {tema: [palabras que coincidieron]} solo para los temas encontrados."""
-    normalizado = normalizar(texto)
+    normalizado = _quitar_frases_excluidas(normalizar(texto))
     encontrados: Dict[str, List[str]] = {}
     for tema, patrones in _PATRONES.items():
         coincidencias = [palabra for palabra, patron in patrones if patron.search(normalizado)]

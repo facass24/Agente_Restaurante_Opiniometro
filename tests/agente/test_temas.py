@@ -60,3 +60,29 @@ def test_orden_por_prioridad():
         "tiempo_espera",
         "comida",
     ]
+
+
+def test_frases_hechas_no_marcan_urgencia():
+    assert "higiene_salud" not in buscar_temas("Sentimos que nos estaban tomando el pelo con los precios")
+    assert "higiene_salud" not in buscar_temas("Se salvó por un pelo")
+
+
+def test_un_pelo_en_la_comida_sigue_siendo_urgente():
+    assert "higiene_salud" in buscar_temas("Encontré un pelo en la sopa")
+
+
+def test_plato_sucio_que_no_retiraron_es_servicio_no_higiene():
+    encontrados = buscar_temas("Los aperitivos llegaron sin haber retirado el plato sucio")
+    assert "higiene_salud" not in encontrados
+
+
+def test_suciedad_real_sigue_siendo_urgente():
+    assert "higiene_salud" in buscar_temas("Los baños estaban sucios y sin papel")
+    # Aunque se hable de retirar platos, si el sucio está lejos, no se excluye.
+    assert "higiene_salud" in buscar_temas("Retiraron el plato rápido pero luego vimos que el piso estaba sucio")
+
+
+def test_asqueroso_se_refiere_a_la_comida_no_a_la_higiene():
+    encontrados = buscar_temas("El pollo estaba asqueroso, con consistencia de látex")
+    assert "higiene_salud" not in encontrados
+    assert "comida" in encontrados

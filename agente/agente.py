@@ -51,7 +51,7 @@ MENSAJE_LLM_NO_DISPONIBLE = (
 class AgenteResenas:
     """Gestor de reputación del restaurante."""
 
-    VERSION = "0.3.0"
+    VERSION = "0.5.0"
 
     def __init__(
         self,
@@ -93,7 +93,7 @@ class AgenteResenas:
             decision = Router(cliente_ligero).decidir(mensaje)
             self.bitacora.registrar(ejecucion, "ruta", "router", resultado=decision.model_dump())
             respuesta = self._seguir_ruta(
-                decision, ejecutor, ejecucion, cliente_ligero, cliente_principal
+            decision, ejecutor, ejecucion, cliente_ligero, cliente_principal
             )                        
         except ErrorLLM as error:
             respuesta = self._fallo(ejecucion, MENSAJE_LLM_NO_DISPONIBLE, error.mensaje)
@@ -124,7 +124,7 @@ class AgenteResenas:
                 ejecucion_id=ejecucion.id, ruta="fuera_de_alcance", mensaje=MENSAJE_FUERA_DE_ALCANCE
             )
 
-        # atender_resena: por ahora solo se clasifica (triage y borrador vienen en las fases 4 y 5).
+        # atender_resena: clasifica, hace el triage y, si es negativa, prepara el borrador.
         try:
             clasificacion = ejecutor.ejecutar("predecir", {"texto": decision.texto_resena})
         except ErrorValidacion as error:  # por ejemplo, reseña demasiado corta

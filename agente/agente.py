@@ -4,17 +4,22 @@ from typing import Callable, Optional
 
 from agente.config import llm_configurado
 from agente.errores import ErrorAgente, ErrorHerramienta, ErrorValidacion
+
 from agente.esquemas import (
+    ClienteBase,
     DecisionRouter,
     ErrorLLM,
     EstadoAgenteResponse,
     RespuestaAgente,
+    ResultadoTriage,
 )
+
 from agente.fabrica import crear_cliente
 from agente.herramientas import EjecutorHerramientas, HerramientaPredecir
 from agente.limites import ControlLimites
 from agente.registro import Bitacora, Ejecucion
 from agente.router import Router
+from agente.triage import Triage
 from api.service import ServicioPrediccion
 
 MENSAJE_INCOMPLETA = (
@@ -25,6 +30,17 @@ MENSAJE_FUERA_DE_ALCANCE = (
     "Solo puedo ayudarte con reseñas de tu restaurante: clasificar si son positivas o negativas "
     "y, más adelante, preparar una respuesta para el cliente. Pásame el texto de una reseña."
 )
+
+ETIQUETAS_TEMA = {
+    "servicio": "servicio",
+    "trato_personal": "trato del personal",
+    "comida": "comida",
+    "precio": "precio",
+    "tiempo_espera": "tiempo de espera",
+    "higiene_salud": "higiene o salud",
+    "otros": "otros",
+}
+
 MENSAJE_LLM_NO_DISPONIBLE = (
     "No pude consultar el modelo de lenguaje en este momento. Inténtalo de nuevo en unos minutos."
 )
@@ -70,7 +86,7 @@ class AgenteResenas:
         try:
             decision = Router(cliente_ligero).decidir(mensaje)
             self.bitacora.registrar(ejecucion, "ruta", "router", resultado=decision.model_dump())
-            respuesta = self._seguir_ruta(decision, ejecutor, ejecucion)
+            respuesta = self._seguir_ruta(decision, ejecutor, ejecucion, cliente_ligero)                        
         except ErrorLLM as error:
             respuesta = self._fallo(ejecucion, MENSAJE_LLM_NO_DISPONIBLE, error.mensaje)
         except ErrorAgente as error:  # topes alcanzados u otro fallo controlado
@@ -81,7 +97,11 @@ class AgenteResenas:
         return respuesta
 
     def _seguir_ruta(
-        self, decision: DecisionRouter, ejecutor: EjecutorHerramientas, ejecucion: Ejecucion
+        self,
+        decision: DecisionRouter,
+        ejecutor: EjecutorHerramientas,
+        ejecucion: Ejecucion,
+        cliente_ligero: ClienteBase,
     ) -> RespuestaAgente:
         if decision.intencion == "incompleta":
             return RespuestaAgente(
@@ -108,15 +128,41 @@ class AgenteResenas:
         except ErrorHerramienta as error:  # el servicio de predicción falló
             return self._fallo(ejecucion, error.mensaje, error.mensaje, ruta="atender_resena")
 
+        negativa = clasificacion["clase"] == "negativo"
+        # Barrido de urgencia siempre; el modelo ligero solo entra si las reglas no hallan tema.
+        triage = Triage(cliente_ligero).evaluar(decision.texto_resena, negativa)
+        if triage is not None:
+            self.bitacora.registrar(ejecucion, "triage", "triage", resultado=triage.model_dump())
+
         return RespuestaAgente(
             ejecucion_id=ejecucion.id,
             ruta="atender_resena",
-            mensaje=(
-                f"El clasificador marcó la reseña como {clasificacion['clase']} "
-                f"({clasificacion['confianza_porcentaje']:.1f}% de confianza)."
-            ),
+            mensaje=self._mensaje_clasificacion(clasificacion, triage),
             clasificacion=clasificacion,
+            triage=triage,
         )
+
+
+    @staticmethod
+    def _mensaje_clasificacion(clasificacion: dict, triage: Optional[ResultadoTriage]) -> str:
+        partes = [
+            f"El clasificador marcó la reseña como {clasificacion['clase']} "
+            f"({clasificacion['confianza_porcentaje']:.1f}% de confianza)."
+        ]
+        if triage is not None:
+            if clasificacion["clase"] == "negativo":
+                tema = ETIQUETAS_TEMA[triage.tema_principal]
+                partes.append(f"Tema principal: {tema}.")
+                if triage.triage_incompleto:
+                    partes.append("No pude determinar el tema con certeza: revísalo.")
+            if triage.urgencia == "urgente":
+                partes.append("URGENTE: menciona posibles problemas de higiene o salud.")
+            if clasificacion["clase"] == "positivo":
+                partes.append(
+                    "Aunque salió positiva, conviene revisarla. No preparé borrador; pídemelo si lo necesitas."
+                )
+        return " ".join(partes)
+
 
     def _fallo(
         self, ejecucion: Ejecucion, mensaje_usuario: str, detalle: str, ruta: Optional[str] = None

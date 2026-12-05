@@ -1,18 +1,49 @@
 """Clase principal del agente."""
 
+from typing import Callable, Optional
+
 from agente.config import llm_configurado
-from agente.esquemas import EstadoAgenteResponse
-from agente.herramientas import HerramientaPredecir
+from agente.errores import ErrorAgente, ErrorHerramienta, ErrorValidacion
+from agente.esquemas import (
+    DecisionRouter,
+    ErrorLLM,
+    EstadoAgenteResponse,
+    RespuestaAgente,
+)
+from agente.fabrica import crear_cliente
+from agente.herramientas import EjecutorHerramientas, HerramientaPredecir
+from agente.limites import ControlLimites
+from agente.registro import Bitacora, Ejecucion
+from agente.router import Router
 from api.service import ServicioPrediccion
+
+MENSAJE_INCOMPLETA = (
+    "Necesito el texto de la reseña que quieres atender. Pégalo en tu mensaje, por ejemplo: "
+    'Responde esta reseña: "La comida llegó fría y el mesero fue grosero."'
+)
+MENSAJE_FUERA_DE_ALCANCE = (
+    "Solo puedo ayudarte con reseñas de tu restaurante: clasificar si son positivas o negativas "
+    "y, más adelante, preparar una respuesta para el cliente. Pásame el texto de una reseña."
+)
+MENSAJE_LLM_NO_DISPONIBLE = (
+    "No pude consultar el modelo de lenguaje en este momento. Inténtalo de nuevo en unos minutos."
+)
 
 
 class AgenteResenas:
     """Gestor de reputación del restaurante."""
 
-    VERSION = "0.2.0"
+    VERSION = "0.3.0"
 
-    def __init__(self, servicio: ServicioPrediccion) -> None:
+    def __init__(
+        self,
+        servicio: ServicioPrediccion,
+        bitacora: Optional[Bitacora] = None,
+        fabrica_clientes: Callable = crear_cliente,
+    ) -> None:
         self.servicio = servicio
+        self.bitacora = bitacora or Bitacora()
+        self._fabrica_clientes = fabrica_clientes  # en las pruebas se cambia por un cliente simulado
         herramientas = [HerramientaPredecir(servicio)]
         self.herramientas = {h.nombre: h for h in herramientas}
 
@@ -22,4 +53,75 @@ class AgenteResenas:
             llm_configurado=llm_configurado(),
             herramientas=list(self.herramientas),
             version=self.VERSION,
+        )
+
+    def atender(self, mensaje: str) -> RespuestaAgente:
+        """Atiende un mensaje del usuario: enruta, ejecuta la ruta y deja todo en la bitácora."""
+        ejecucion = self.bitacora.abrir(mensaje[:500])
+        limites = ControlLimites()  # topes nuevos por cada solicitud
+        # El mismo ControlLimites se comparte entre roles para que el tope cuente el total.
+        cliente_ligero = self._fabrica_clientes(
+            "ligero", limites=limites, bitacora=self.bitacora, ejecucion=ejecucion
+        )
+        ejecutor = EjecutorHerramientas(
+            self.herramientas.values(), limites, self.bitacora, ejecucion
+        )
+
+        try:
+            decision = Router(cliente_ligero).decidir(mensaje)
+            self.bitacora.registrar(ejecucion, "ruta", "router", resultado=decision.model_dump())
+            respuesta = self._seguir_ruta(decision, ejecutor, ejecucion)
+        except ErrorLLM as error:
+            respuesta = self._fallo(ejecucion, MENSAJE_LLM_NO_DISPONIBLE, error.mensaje)
+        except ErrorAgente as error:  # topes alcanzados u otro fallo controlado
+            respuesta = self._fallo(ejecucion, error.mensaje, error.mensaje)
+
+        self.bitacora.registrar(ejecucion, "respuesta", resultado=respuesta.model_dump())
+        self.bitacora.cerrar(ejecucion, "completada" if respuesta.exito else "error")
+        return respuesta
+
+    def _seguir_ruta(
+        self, decision: DecisionRouter, ejecutor: EjecutorHerramientas, ejecucion: Ejecucion
+    ) -> RespuestaAgente:
+        if decision.intencion == "incompleta":
+            return RespuestaAgente(
+                ejecucion_id=ejecucion.id,
+                ruta="incompleta",
+                mensaje=MENSAJE_INCOMPLETA,
+                requiere_informacion=True,
+            )
+        if decision.intencion == "fuera_de_alcance":
+            return RespuestaAgente(
+                ejecucion_id=ejecucion.id, ruta="fuera_de_alcance", mensaje=MENSAJE_FUERA_DE_ALCANCE
+            )
+
+        # atender_resena: por ahora solo se clasifica (triage y borrador vienen en las fases 4 y 5).
+        try:
+            clasificacion = ejecutor.ejecutar("predecir", {"texto": decision.texto_resena})
+        except ErrorValidacion as error:  # por ejemplo, reseña demasiado corta
+            return RespuestaAgente(
+                ejecucion_id=ejecucion.id,
+                ruta="incompleta",
+                mensaje=f"{error.mensaje} Pásame el texto completo de la reseña.",
+                requiere_informacion=True,
+            )
+        except ErrorHerramienta as error:  # el servicio de predicción falló
+            return self._fallo(ejecucion, error.mensaje, error.mensaje, ruta="atender_resena")
+
+        return RespuestaAgente(
+            ejecucion_id=ejecucion.id,
+            ruta="atender_resena",
+            mensaje=(
+                f"El clasificador marcó la reseña como {clasificacion['clase']} "
+                f"({clasificacion['confianza_porcentaje']:.1f}% de confianza)."
+            ),
+            clasificacion=clasificacion,
+        )
+
+    def _fallo(
+        self, ejecucion: Ejecucion, mensaje_usuario: str, detalle: str, ruta: Optional[str] = None
+    ) -> RespuestaAgente:
+        self.bitacora.registrar(ejecucion, "error", "agente", resultado=detalle)
+        return RespuestaAgente(
+            ejecucion_id=ejecucion.id, exito=False, ruta=ruta, mensaje=mensaje_usuario
         )

@@ -13,6 +13,9 @@ class EstadoAgenteResponse(BaseModel):
     llm_configurado: bool = Field(..., description="Hay proveedor, llave y modelo definidos.")
     herramientas: List[str] = Field(..., description="Herramientas registradas en el agente.")
     version: str = Field(..., description="Versión del agente.")
+    contacto_configurado: bool = Field(
+        ..., description="Hay un canal de contacto (RESTAURANTE_CONTACTO) para las quejas urgentes."
+    )
 
 
 class Mensaje(BaseModel):

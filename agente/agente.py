@@ -2,7 +2,7 @@
 
 from typing import Callable, Optional
 
-from agente.config import llm_configurado
+from agente.config import contacto_configurado, llm_configurado
 from agente.cadena import CadenaRedaccion
 from agente.errores import ErrorAgente, ErrorHerramienta, ErrorLimite, ErrorValidacion
 
@@ -71,6 +71,7 @@ class AgenteResenas:
             llm_configurado=llm_configurado(),
             herramientas=list(self.herramientas),
             version=self.VERSION,
+            contacto_configurado=contacto_configurado(),
         )
 
     def atender(self, mensaje: str) -> RespuestaAgente:

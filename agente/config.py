@@ -47,3 +47,8 @@ def llm_configurado() -> bool:
 def respaldo_configurado() -> bool:
     """Indica si hay un proveedor de respaldo completo."""
     return bool(LLM_FALLBACK_PROVIDER and LLM_FALLBACK_API_KEY and LLM_FALLBACK_MODEL)
+
+
+def contacto_configurado() -> bool:
+    """Indica si hay un canal de contacto para las quejas de higiene o salud."""
+    return bool(RESTAURANTE_CONTACTO.strip())

@@ -79,6 +79,24 @@ class SolicitudAgente(BaseModel):
     mensaje: str = Field(..., max_length=6000, description="Mensaje libre del usuario.")
 
 
+Tema = Literal[
+    "servicio", "trato_personal", "comida", "precio", "tiempo_espera", "higiene_salud", "otros"
+]
+Urgencia = Literal["urgente", "normal"]
+MetodoTriage = Literal["reglas", "llm", "degradado"]
+
+
+class ResultadoTriage(BaseModel):
+    """Tema(s) y urgencia de una reseña."""
+
+    temas: List[Tema]
+    tema_principal: Tema
+    urgencia: Urgencia
+    metodo: MetodoTriage
+    palabras_detectadas: Dict[str, List[str]] = Field(default_factory=dict)
+    triage_incompleto: bool = False  # True si el modelo falló y el tema es un valor por defecto
+    motivo: str = ""
+
 class RespuestaAgente(BaseModel):
     """Lo que el agente le devuelve al usuario."""
 
@@ -88,3 +106,5 @@ class RespuestaAgente(BaseModel):
     mensaje: str
     requiere_informacion: bool = False
     clasificacion: Optional[Dict[str, Any]] = None
+
+    triage: Optional[ResultadoTriage] = None

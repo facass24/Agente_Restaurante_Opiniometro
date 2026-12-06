@@ -131,3 +131,24 @@ def test_el_peor_caso_de_toda_la_solicitud_usa_siete_llamadas(tmp_path):
     assert total == 7
     assert total <= config.MAX_LLAMADAS_LLM
     assert respuesta.exito and respuesta.borrador.intentos == 2
+
+
+def test_la_resena_negativa_deja_un_borrador_pendiente(tmp_path):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(RESENA), VERIFICACION_OK])
+    agente, bitacora = _agente(tmp_path, principal, ligero)
+
+    respuesta = agente.atender(f"Responde esta reseña: {RESENA}")
+
+    pendientes = agente.aprobacion.listar("pendiente")
+    assert [b.id for b in pendientes] == [respuesta.borrador.id]
+    assert not pendientes[0].publicado_simulado  # mientras esté pendiente no se publica nada
+    assert "borrador_pendiente" in [e.tipo for e in bitacora.leer(respuesta.ejecucion_id).eventos]
+
+
+def test_una_resena_positiva_no_crea_borrador(tmp_path):
+    principal = ClienteSimulado()
+    ligero = ClienteSimulado(guion=[_router("Todo delicioso, gracias.")])
+    agente, _ = _agente(tmp_path, principal, ligero, servicio=ServicioFalso(clase="positivo"))
+    agente.atender("Responde esta reseña: Todo delicioso, gracias.")
+    assert agente.aprobacion.listar() == []

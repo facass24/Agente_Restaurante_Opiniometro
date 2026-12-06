@@ -151,4 +151,54 @@ class BorradorRespuesta(BaseModel):
     intentos: int = 1  # 1 = salió a la primera; 2 = hubo una reescritura
 
 
+EstadoBorrador = Literal["pendiente", "aprobado", "editado", "rechazado"]
+AccionHumana = Literal["aprobar", "editar", "rechazar"]
+
+
+class DecisionHumana(BaseModel):
+    """Lo que decide la persona que revisa un borrador."""
+
+    accion: AccionHumana
+    texto_editado: Optional[str] = Field(default=None, max_length=2000)
+    motivo: Optional[str] = Field(default=None, max_length=500)  # opcional, sobre todo al rechazar
+    revisor: Optional[str] = Field(default=None, max_length=80)  # opcional, nombre declarado
+    confirmo_observaciones: bool = False
+
+
+class BorradorGuardado(BaseModel):
+    """Un borrador y todo lo que le pasa: desde que lo prepara el agente hasta que lo decide una persona."""
+
+    id: str
+    ejecucion_id: str
+    creado: str
+    texto_resena: str
+    tema: str
+    urgente: bool
+    texto: str  # el borrador tal como lo escribió el agente
+    verificacion: ResultadoVerificacion
+    intentos: int = 1
+    exige_confirmacion: bool = False  # urgente o con observaciones
+    estado: EstadoBorrador = "pendiente"
+    # Datos de la decisión (vacíos mientras esté pendiente)
+    decidido: Optional[str] = None
+    texto_final: Optional[str] = None
+    motivo: Optional[str] = None
+    revisor: Optional[str] = None
+    confirmo_observaciones: bool = False
+    observaciones_finales: List[Problema] = Field(default_factory=list)
+    # La publicación es SIMULADA: no se envía nada a ninguna plataforma real.
+    publicado_simulado: bool = False
+    publicado: Optional[str] = None
+
+
+class VerificarTextoRequest(BaseModel):
+    texto: str = Field(..., max_length=2000)
+
+
+class ResultadoVerificacionEdicion(BaseModel):
+    """Observaciones de un texto editado (solo código, sin gastar cuota)."""
+
+    problemas: List[Problema]
+    exige_confirmacion: bool
+
 RespuestaAgente.model_rebuild()

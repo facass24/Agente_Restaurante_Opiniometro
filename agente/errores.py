@@ -19,3 +19,15 @@ class ErrorLimite(ErrorAgente):
 
 class ErrorHerramienta(ErrorAgente):
     """Una herramienta no existe o falló al ejecutarse."""
+
+
+class ErrorBorradorNoEncontrado(ErrorAgente):
+    """El borrador no existe."""
+
+
+class ErrorBorradorYaDecidido(ErrorAgente):
+    """El borrador ya fue aprobado, editado o rechazado: la decisión es definitiva."""
+
+
+class ErrorConfirmacionRequerida(ErrorAgente):
+    """Falta la confirmación extra para un borrador urgente o con observaciones."""

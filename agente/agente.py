@@ -153,9 +153,11 @@ class AgenteResenas:
 
         borrador: Optional[BorradorRespuesta] = None
         aviso = ""
-        if negativa:
-            tema = ETIQUETAS_TEMA[triage.tema_principal] if triage else ETIQUETAS_TEMA["otros"]
-            urgente = triage is not None and triage.urgencia == "urgente"
+        urgente = triage is not None and triage.urgencia == "urgente"
+        # El clasificador deja pasar alrededor de 1 de cada 5 reseñas negativas, pero el barrido de
+        # urgencia es por código y confiable: si marca urgencia, hay borrador aunque salga "positiva".
+        if negativa or urgente:
+            tema = ETIQUETAS_TEMA[triage.tema_principal] if triage else ETIQUETAS_TEMA["otros"]        
             cadena = CadenaRedaccion(cliente_principal, cliente_ligero, self.bitacora, ejecucion)
             try:
                 borrador = cadena.redactar(decision.texto_resena, tema, urgente)
@@ -199,7 +201,7 @@ class AgenteResenas:
                 partes.append("URGENTE: menciona posibles problemas de higiene o salud.")
             if clasificacion["clase"] == "positivo":
                 partes.append(
-                    "Aunque salió positiva, conviene revisarla. No preparé borrador porque solo respondo reseñas negativas."
+                    "Aunque el clasificador la marcó como positiva, por la urgencia conviene revisarla con cuidado."
                 )
         if borrador is not None:
             partes.append("Preparé un borrador de respuesta, pendiente de aprobación.")

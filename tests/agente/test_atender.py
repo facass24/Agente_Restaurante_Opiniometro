@@ -133,20 +133,3 @@ def test_queja_de_salud_se_marca_urgente(tmp_path):
     assert "URGENTE" in respuesta.mensaje
 
 
-def test_positiva_con_palabra_de_salud_avisa_sin_borrador(tmp_path):
-    class ServicioPositivo:
-        def predecir(self, texto):
-            return SimpleNamespace(
-                clase="positivo", probabilidad=0.9, confianza_porcentaje=90.0, modelo_usado="falso"
-            )
-
-    texto = "Todo muy rico, pero después me enfermé del estómago."
-    simulado = ClienteSimulado(guion=[_json("atender_resena", texto=texto)])
-
-    def fabrica(rol, limites=None, bitacora=None, ejecucion=None):
-        return ClienteConLimites(simulado, limites, bitacora, ejecucion)
-
-    agente = AgenteResenas(ServicioPositivo(), Bitacora(carpeta=tmp_path), fabrica)
-    respuesta = agente.atender(f"Responde esta reseña: {texto}")
-    assert respuesta.triage.urgencia == "urgente"
-    assert "No preparé borrador" in respuesta.mensaje

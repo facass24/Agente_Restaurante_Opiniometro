@@ -152,3 +152,37 @@ def test_una_resena_positiva_no_crea_borrador(tmp_path):
     agente, _ = _agente(tmp_path, principal, ligero, servicio=ServicioFalso(clase="positivo"))
     agente.atender("Responde esta reseña: Todo delicioso, gracias.")
     assert agente.aprobacion.listar() == []
+
+
+def test_una_positiva_con_palabra_de_salud_si_genera_borrador_urgente(tmp_path, monkeypatch):
+    """El clasificador se equivoca con 1 de cada 5 negativas; el barrido de urgencia (código) lo cubre."""
+    from agente import config
+
+    monkeypatch.setattr(config, "RESTAURANTE_CONTACTO", "")
+    texto = "Todo muy rico, pero después me intoxiqué y pasé la noche con vómitos."
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(texto), VERIFICACION_OK])
+    agente, _ = _agente(tmp_path, principal, ligero, ServicioFalso("positivo"))
+
+    respuesta = agente.atender(f"Responde esta reseña: {texto}")
+
+    assert respuesta.clasificacion["clase"] == "positivo"
+    assert respuesta.triage.urgencia == "urgente"
+    assert respuesta.borrador is not None and respuesta.borrador.urgente is True
+    assert "Aunque el clasificador la marcó como positiva" in respuesta.mensaje
+    pendientes = agente.aprobacion.listar("pendiente")
+    assert [b.id for b in pendientes] == [respuesta.borrador.id]
+    assert pendientes[0].urgente and pendientes[0].exige_confirmacion
+
+
+def test_una_positiva_urgente_si_el_modelo_cae_se_avisa_sin_borrador(tmp_path):
+    texto = "Todo muy rico, pero después me intoxiqué y pasé la noche con vómitos."
+    principal = ClienteSimulado(errores={1: ErrorLLM("caído"), 2: ErrorLLM("caído")})
+    ligero = ClienteSimulado(guion=[_router(texto)])
+    agente, _ = _agente(tmp_path, principal, ligero, ServicioFalso("positivo"))
+
+    respuesta = agente.atender(f"Responde esta reseña: {texto}")
+
+    assert respuesta.exito and respuesta.borrador is None
+    assert respuesta.triage.urgencia == "urgente"  # la marca de urgencia se entrega igual
+    assert "no pude preparar el borrador" in respuesta.mensaje.lower()

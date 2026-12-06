@@ -71,7 +71,11 @@ PALABRAS_CULPA: List[str] = [
 PALABRAS_GENERO: List[str] = [
     r"\bestimad[oa]s?\b", r"\bsenor(?:a|es|as|ita)?\b",
     r"\b(?:invitar|contactar|atender|recibir|esperar|ver|visitar|acompanar)l[oa]s?\b",
-    r"\b(?:decepcionad|molest|insatisfech|disgustad|ofendid|incomod|frustrad|enojad)[oa]s?\b",
+    # "lo molesto que resulta" no delata el género (es "lo" + adjetivo): por eso el (?<!\blo ).
+    r"(?<!\blo )\b(?:decepcionad|molest|insatisfech|disgustad|ofendid|incomod|frustrad|enojad)[oa]s?\b",
+    # participios que hablan del cliente: "sin ser atendido", "haber sido ignorada"
+    r"\b(?:ser|sido|estar|estado)\s+(?:mal\s+|bien\s+)?"
+    r"(?:atendid|escuchad|ignorad|respetad|tratad|recibid|informad|ayudad|considerad)[oa]s?\b",
     # "lo invitamos", "la contactaremos": el objeto directo delata el género (solo formas en "nosotros")
     r"\b(?:lo|la|los|las) (?:invit|contact|atend|recib|esper|visit|llam|acompan)\w*mos\b",
     r"\b(?:bienvenid|escuchad)[oa]s?\b",

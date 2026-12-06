@@ -5,6 +5,8 @@ from typing import Callable, Optional
 from agente.config import contacto_configurado, llm_configurado
 from agente.cadena import CadenaRedaccion
 from agente.errores import ErrorAgente, ErrorHerramienta, ErrorLimite, ErrorValidacion
+from agente.aprobacion import ServicioAprobacion
+from agente.borradores import AlmacenBorradores
 
 from agente.esquemas import (
     ClienteBase,
@@ -51,16 +53,22 @@ MENSAJE_LLM_NO_DISPONIBLE = (
 class AgenteResenas:
     """Gestor de reputación del restaurante."""
 
-    VERSION = "0.5.0"
+    VERSION = "0.6.0"
 
     def __init__(
         self,
         servicio: ServicioPrediccion,
         bitacora: Optional[Bitacora] = None,
         fabrica_clientes: Callable = crear_cliente,
+        almacen: Optional[AlmacenBorradores] = None,
     ) -> None:
         self.servicio = servicio
         self.bitacora = bitacora or Bitacora()
+        if almacen is None:
+            # Con la bitácora por defecto, los borradores van a su carpeta normal; con una bitácora
+            # propia (las pruebas) van dentro de ella, para no mezclar ni ensuciar artifacts/.
+            almacen = AlmacenBorradores() if bitacora is None else AlmacenBorradores(bitacora.carpeta / "borradores")
+        self.aprobacion = ServicioAprobacion(almacen, self.bitacora)
         self._fabrica_clientes = fabrica_clientes  # en las pruebas se cambia por un cliente simulado
         herramientas = [HerramientaPredecir(servicio)]
         self.herramientas = {h.nombre: h for h in herramientas}
@@ -151,6 +159,8 @@ class AgenteResenas:
             cadena = CadenaRedaccion(cliente_principal, cliente_ligero, self.bitacora, ejecucion)
             try:
                 borrador = cadena.redactar(decision.texto_resena, tema, urgente)
+                # Human in the loop: el borrador queda PENDIENTE hasta que una persona lo decida.
+                self.aprobacion.crear_pendiente(borrador, ejecucion, decision.texto_resena, tema)                
             except ErrorLLM as error:
                 self.bitacora.registrar(ejecucion, "error", "cadena", resultado=error.mensaje)
                 aviso = "No pude preparar el borrador porque el modelo de lenguaje no está disponible."

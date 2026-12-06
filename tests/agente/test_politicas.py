@@ -283,3 +283,53 @@ def test_detecta_el_tuteo(frase):
 )
 def test_el_trato_de_usted_no_se_marca_como_tuteo(frase):
     assert "Tratar al cliente de usted" not in _reglas(revisar_borrador(frase, RESENA))
+
+
+# ---------- Regresión: prueba de estrés con el modelo real ----------
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Entendemos lo molesto que resulta esperar tanto tiempo.",
+        "Sabemos lo incómodo que es esperar sin respuesta.",
+    ],
+)
+def test_lo_mas_adjetivo_no_delata_el_genero(frase):
+    problemas = revisar_borrador(f"{BORRADOR_LIMPIO} {frase}", RESENA)
+    assert "No asumir el género del cliente" not in _reglas(problemas)
+
+
+@pytest.mark.parametrize(
+    "frase",
+    [
+        "Lamentamos que haya esperado sin ser atendido.",
+        "Lamentamos que haya sido ignorada por el personal.",
+        "Sentimos que haya estado mal atendido.",
+    ],
+)
+def test_detecta_participios_que_hablan_del_cliente(frase):
+    problemas = revisar_borrador(f"{BORRADOR_LIMPIO} {frase}", RESENA)
+    assert "No asumir el género del cliente" in _reglas(problemas)
+
+
+# ---------- Reglas adicionales (segunda prueba de estrés) ----------
+@pytest.mark.parametrize(
+    "frase",
+    ["Estamos revisando lo ocurrido.", "Revisaremos su caso con el equipo.", "Estamos investigando lo sucedido."],
+)
+def test_detecta_que_se_diga_que_se_esta_revisando(frase):
+    problemas = revisar_borrador(f"{BORRADOR_LIMPIO} {frase}", RESENA)
+    assert "No decir que se está revisando o investigando algo" in _reglas(problemas)
+
+
+@pytest.mark.parametrize(
+    "frase",
+    ["Esperamos que nos brinde otra oportunidad.", "Esperamos que vuelva pronto.", "Esperamos verle de nuevo."],
+)
+def test_detecta_que_se_pida_otra_oportunidad(frase):
+    problemas = revisar_borrador(f"{BORRADOR_LIMPIO} {frase}", RESENA)
+    assert "No pedir otra oportunidad ni que el cliente regrese" in _reglas(problemas)
+
+
+def test_detecta_la_culpa_implicita_de_forma_mas_adecuada():
+    problemas = revisar_borrador(f"{BORRADOR_LIMPIO} Queremos atenderle de forma más adecuada.", RESENA)
+    assert "No admitir culpa ni responsabilidad" in _reglas(problemas)

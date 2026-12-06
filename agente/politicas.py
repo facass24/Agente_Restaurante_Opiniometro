@@ -25,6 +25,8 @@ REGLAS_REDACCION: List[str] = [
     "restaurante cometió una falta.",
     "No inventes datos del incidente: usa solo lo que dice la reseña. No agregues cifras, "
     "horas, días, platos ni nombres que la reseña no mencione.",
+    "No pidas que el cliente vuelva ni que dé otra oportunidad al restaurante.",
+    "No digas que se está revisando, investigando o analizando algo: nadie lo ha confirmado.",
     "Escribe de 3 a 4 oraciones, con tono empático y profesional, en texto plano "
     "(sin listas, negritas ni emojis).",
 ]
@@ -65,8 +67,19 @@ PALABRAS_PROMESA: List[str] = [
 PALABRAS_CULPA: List[str] = [
     r"nuestra culpa", r"somos responsables", r"asumimos (?:la )?(?:responsabilidad|culpa)",
     r"nos equivocamos", r"error nuestro", r"negligencia", r"no es aceptable", r"inaceptable",
-    r"no debio (?:ocurrir|pasar|suceder)", r"tiene toda la razon", r"fallamos",
+    r"no debio (?:ocurrir|pasar|suceder)", r"tiene toda la razon", r"fallamos", r"de forma mas adecuada", 
+    r"como usted merece", r"como se merece",
 ]
+
+PALABRAS_OTRA_OPORTUNIDAD: List[str] = [
+    r"otra oportunidad", r"nueva oportunidad", r"vuelva\b", r"regrese\b", r"volver a (?:visitarnos|vernos)",
+    r"esperamos (?:verle|recibirle|contar con usted)",
+]
+PALABRAS_REVISION: List[str] = [
+    r"estamos (?:revisando|investigando|analizando)", r"revisaremos", r"investigaremos",
+    r"analizaremos", r"estamos al tanto",
+]
+
 # Marcas de género en el trato al cliente (saludos, adjetivos y pronombres de objeto).
 PALABRAS_GENERO: List[str] = [
     r"\bestimad[oa]s?\b", r"\bsenor(?:a|es|as|ita)?\b",
@@ -93,6 +106,8 @@ CATEGORIAS_DE_RIESGO: Dict[str, Tuple[str, List[str]]] = {
     "compensaciones": ("No prometer compensaciones", PALABRAS_COMPENSACION),
     "promesas": ("No prometer medidas ni plazos no autorizados", PALABRAS_PROMESA),
     "culpa": ("No admitir culpa ni responsabilidad", PALABRAS_CULPA),
+    "oportunidad": ("No pedir otra oportunidad ni que el cliente regrese", PALABRAS_OTRA_OPORTUNIDAD),
+    "revision": ("No decir que se está revisando o investigando algo", PALABRAS_REVISION),
     "genero": ("No asumir el género del cliente", PALABRAS_GENERO),
     "tuteo": ("Tratar al cliente de usted", PALABRAS_TUTEO),
 }

@@ -17,3 +17,5 @@ frontend/dist/
 .env
 # Dataset crudo: se descarga con data/descargar_datos.py
 data/raw/*.csv
+# Configuración local de VS Code
+.vscode/

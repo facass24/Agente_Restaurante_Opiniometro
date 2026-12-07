@@ -186,3 +186,56 @@ def test_una_positiva_urgente_si_el_modelo_cae_se_avisa_sin_borrador(tmp_path):
     assert respuesta.exito and respuesta.borrador is None
     assert respuesta.triage.urgencia == "urgente"  # la marca de urgencia se entrega igual
     assert "no pude preparar el borrador" in respuesta.mensaje.lower()
+
+
+def test_si_no_se_puede_guardar_el_pendiente_igual_se_devuelve_el_borrador(tmp_path, monkeypatch):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(RESENA), VERIFICACION_OK])
+    agente, bitacora = _agente(tmp_path, principal, ligero)
+
+    def fallar(borrador):
+        raise OSError("disco lleno (simulado)")
+
+    monkeypatch.setattr(agente.aprobacion.almacen, "guardar", fallar)
+
+    respuesta = agente.atender(f'Responde esta reseña: "{RESENA}"')
+
+    assert respuesta.exito and respuesta.borrador is not None
+    assert "no pude guardarlo como pendiente" in respuesta.mensaje
+    assert "pendiente de aprobación" not in respuesta.mensaje  # no se promete lo que no ocurrió
+    ejecucion = bitacora.leer(respuesta.ejecucion_id)
+    assert ejecucion.estado == "completada"  # la ejecución no queda abierta
+    assert "error" in [e.tipo for e in ejecucion.eventos]
+
+
+def test_si_ademas_falla_anotar_el_error_el_borrador_tampoco_se_pierde(tmp_path, monkeypatch):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(RESENA), VERIFICACION_OK])
+    agente, _ = _agente(tmp_path, principal, ligero)
+
+    def fallar(borrador):
+        raise OSError("disco lleno (simulado)")
+
+    registrar_original = agente.bitacora.registrar
+
+    def registrar_con_fallo(ejecucion, tipo, *args, **kwargs):
+        if tipo == "error":
+            raise OSError("no se puede escribir la bitácora (simulado)")
+        return registrar_original(ejecucion, tipo, *args, **kwargs)
+
+    monkeypatch.setattr(agente.aprobacion.almacen, "guardar", fallar)
+    monkeypatch.setattr(agente.bitacora, "registrar", registrar_con_fallo)
+
+    respuesta = agente.atender(f'Responde esta reseña: "{RESENA}"')
+
+    assert respuesta.exito and respuesta.borrador is not None
+    assert "no pude guardarlo como pendiente" in respuesta.mensaje
+
+
+def test_el_borrador_se_guarda_y_el_mensaje_normal_no_cambia(tmp_path):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(RESENA), VERIFICACION_OK])
+    agente, _ = _agente(tmp_path, principal, ligero)
+    respuesta = agente.atender(f'Responde esta reseña: "{RESENA}"')
+    assert "pendiente de aprobación" in respuesta.mensaje
+    assert "no pude guardarlo" not in respuesta.mensaje

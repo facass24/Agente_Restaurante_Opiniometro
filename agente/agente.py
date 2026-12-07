@@ -152,6 +152,7 @@ class AgenteResenas:
             self.bitacora.registrar(ejecucion, "triage", "triage", resultado=triage.model_dump())
 
         borrador: Optional[BorradorRespuesta] = None
+        guardado = True  # False si el borrador se escribió pero no se pudo dejar como pendiente
         aviso = ""
         urgente = triage is not None and triage.urgencia == "urgente"
         # El clasificador deja pasar alrededor de 1 de cada 5 reseñas negativas, pero el barrido de
@@ -162,7 +163,11 @@ class AgenteResenas:
             try:
                 borrador = cadena.redactar(decision.texto_resena, tema, urgente)
                 # Human in the loop: el borrador queda PENDIENTE hasta que una persona lo decida.
-                self.aprobacion.crear_pendiente(borrador, ejecucion, decision.texto_resena, tema)                
+                try:
+                    self.aprobacion.crear_pendiente(borrador, ejecucion, decision.texto_resena, tema)
+                except OSError as error:  # el borrador ya está escrito: no se pierde por un fallo del disco
+                    guardado = False
+                    self._anotar_error(ejecucion, f"No se pudo guardar el borrador pendiente: {error}")               
             except ErrorLLM as error:
                 self.bitacora.registrar(ejecucion, "error", "cadena", resultado=error.mensaje)
                 aviso = "No pude preparar el borrador porque el modelo de lenguaje no está disponible."
@@ -173,7 +178,7 @@ class AgenteResenas:
         return RespuestaAgente(
             ejecucion_id=ejecucion.id,
             ruta="atender_resena",
-            mensaje=self._mensaje_clasificacion(clasificacion, triage, borrador, aviso),
+            mensaje=self._mensaje_clasificacion(clasificacion, triage, borrador, aviso, guardado),
             clasificacion=clasificacion,
             triage=triage,
             borrador=borrador,
@@ -186,6 +191,7 @@ class AgenteResenas:
         triage: Optional[ResultadoTriage],
         borrador: Optional[BorradorRespuesta] = None,
         aviso: str = "",
+        guardado: bool = True,
     ) -> str:
         partes = [
             f"El clasificador marcó la reseña como {clasificacion['clase']} "
@@ -203,13 +209,26 @@ class AgenteResenas:
                 partes.append(
                     "Aunque el clasificador la marcó como positiva, por la urgencia conviene revisarla con cuidado."
                 )
-        if borrador is not None:
+        if borrador is not None and guardado:
             partes.append("Preparé un borrador de respuesta, pendiente de aprobación.")
-            if borrador.estado == "con_observaciones":
-                partes.append("Tiene observaciones: revísalo con cuidado antes de aprobarlo.")
+        elif borrador is not None:
+            partes.append(
+                "Preparé un borrador de respuesta, pero no pude guardarlo como pendiente: "
+                "no aparecerá en la bandeja. Cópialo desde esta respuesta."
+            )
+        if borrador is not None and borrador.estado == "con_observaciones":
+            partes.append("Tiene observaciones: revísalo con cuidado antes de aprobarlo.")
         if aviso:
             partes.append(aviso)
         return " ".join(partes)
+
+
+    def _anotar_error(self, ejecucion: Ejecucion, detalle: str) -> None:
+        """Anota un error en la bitácora sin dejar que un fallo de escritura rompa la respuesta."""
+        try:
+            self.bitacora.registrar(ejecucion, "error", "aprobacion", resultado=detalle)
+        except OSError:
+            pass  # si tampoco se puede escribir la bitácora, igual se devuelve el borrador
 
 
     def _fallo(

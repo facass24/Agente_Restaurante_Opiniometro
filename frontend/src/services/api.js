@@ -128,4 +128,47 @@ export async function descargarExcelLote(batchId, nombreSugerido = "predicciones
   }
 }
 
+// ---------------------------------------------------------------------------
+// Agente de reputación del restaurante
+// La cadena de redacción puede tardar bastante más que una clasificación.
+// ---------------------------------------------------------------------------
+const TIMEOUT_AGENTE = 120000;
+
+async function llamarAgente(peticion) {
+  try {
+    const { data } = await peticion();
+    return data;
+  } catch (error) {
+    const err = new Error(extraerMensajeError(error));
+    err.status = error.response?.status ?? null; // 404, 409, 422...
+    throw err;
+  }
+}
+
+export function obtenerEstadoAgente() {
+  return llamarAgente(() => api.get("/api/v1/agente/estado"));
+}
+
+export function enviarMensajeAgente(mensaje) {
+  return llamarAgente(() =>
+    api.post("/api/v1/agente/mensaje", { mensaje }, { timeout: TIMEOUT_AGENTE })
+  );
+}
+
+export function listarBorradores() {
+  return llamarAgente(() => api.get("/api/v1/agente/borradores"));
+}
+
+export function verificarTextoBorrador(id, texto) {
+  return llamarAgente(() => api.post(`/api/v1/agente/borradores/${id}/verificar`, { texto }));
+}
+
+export function decidirBorrador(id, decision) {
+  return llamarAgente(() => api.post(`/api/v1/agente/borradores/${id}/decision`, decision));
+}
+
+export function obtenerEjecucion(ejecucionId) {
+  return llamarAgente(() => api.get(`/api/v1/agente/ejecuciones/${ejecucionId}`));
+}
+
 export default api;

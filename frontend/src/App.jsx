@@ -2,15 +2,18 @@ import { useState } from "react";
 import AnalizadorResenas from "./components/AnalizadorResenas.jsx";
 import AnalizadorLotes from "./components/AnalizadorLotes.jsx";
 import MetricasModelos from "./components/MetricasModelos.jsx";
+import AgenteResenas from "./components/AgenteResenas.jsx";
 
 const PESTANAS = [
   { id: "analizar", etiqueta: "Analizar reseña" },
   { id: "lotes", etiqueta: "Importar Excel / CSV" },
   { id: "metricas", etiqueta: "Métricas de modelos" },
+  { id: "agente", etiqueta: "Agente" },
 ];
 
 export default function App() {
   const [pestaña, setPestaña] = useState("analizar");
+  const [pendientes, setPendientes] = useState(0);
 
   return (
     <div className="min-h-screen">
@@ -38,17 +41,22 @@ export default function App() {
                     : "text-stone-600 hover:text-stone-900"
                   }`}
               >
-                {item.etiqueta}
+             {item.id === "agente" && pendientes > 0
+               ? `${item.etiqueta} (${pendientes})`
+               : item.etiqueta}
               </button>
             ))}
           </nav>
         </div>
       </header>
 
-      <main className="mx-auto max-w-5xl px-4 py-8">
+      <main className={`mx-auto px-4 py-8 ${pestaña === "agente" ? "max-w-6xl" : "max-w-5xl"}`}>
         {pestaña === "analizar" && <AnalizadorResenas />}
         {pestaña === "lotes" && <AnalizadorLotes />}
-        {pestaña === "metricas" && <MetricasModelos />}
+        {/* El agente queda montado para que el contador de pendientes siga al día en el menú. */}
+        <div className={pestaña === "agente" ? "" : "hidden"}>
+          <AgenteResenas onPendientes={setPendientes} />
+        </div>
       </main>
     </div>
   );

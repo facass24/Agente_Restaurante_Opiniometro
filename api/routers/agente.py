@@ -23,6 +23,7 @@ from agente.esquemas import (
     SolicitudAgente,
     VerificarTextoRequest,
 )
+from agente.registro import Ejecucion
 from api.dependencies import obtener_agente, obtener_aprobacion
 
 router = APIRouter(prefix="/agente", tags=["Agente de reseñas"])
@@ -129,3 +130,17 @@ def decidir_borrador(
         return aprobacion.decidir(borrador_id, decision)
     except ErrorAgente as error:
         raise _http(error)
+
+@router.get(
+    "/ejecuciones/{ejecucion_id}",
+    response_model=Ejecucion,
+    summary="Consultar la traza de una ejecución",
+    description="La bitácora completa de una ejecución: ruta, herramientas, cadena, decisión humana...",
+)
+def consultar_ejecucion(
+    ejecucion_id: str, agente: AgenteResenas = Depends(obtener_agente)
+) -> Ejecucion:
+    ejecucion = agente.bitacora.leer(ejecucion_id)
+    if ejecucion is None:
+        raise HTTPException(status_code=404, detail="No existe una ejecución con ese identificador.")
+    return ejecucion

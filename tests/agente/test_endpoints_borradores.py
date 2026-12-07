@@ -133,3 +133,38 @@ def test_verificar_un_texto_editado_no_guarda_nada(client, tmp_path, instalar):
     cuerpo = client.post(f"{ruta}/verificar", json={"texto": LIMPIO + " Le devolveremos su dinero."}).json()
     assert cuerpo["problemas"] and cuerpo["exige_confirmacion"] is True
     assert client.get(ruta).json()["estado"] == "pendiente"
+
+
+# ---------- Fase 7: queja guardada y traza de la ejecución ----------
+def test_el_borrador_guardado_conserva_lo_que_pide_el_cliente(client, tmp_path, instalar):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(RESENA), VERIFICACION_OK])
+    agente, _ = _agente(tmp_path, principal, ligero)
+    instalar(agente)
+
+    respuesta = client.post(f"{BASE}/mensaje", json={"mensaje": f"Responde esta reseña: {RESENA}"}).json()
+    guardado = client.get(f"{BASE}/borradores/{respuesta['borrador']['id']}").json()
+
+    assert guardado["queja"] is not None
+    assert guardado["queja"]["motivo_principal"]
+    assert respuesta["borrador"]["queja"] == guardado["queja"]
+
+
+def test_la_traza_de_una_ejecucion(client, tmp_path, instalar):
+    principal = ClienteSimulado(guion=[EXTRACCION, LIMPIO])
+    ligero = ClienteSimulado(guion=[_router(RESENA), VERIFICACION_OK])
+    agente, _ = _agente(tmp_path, principal, ligero)
+    instalar(agente)
+
+    respuesta = client.post(f"{BASE}/mensaje", json={"mensaje": f"Responde esta reseña: {RESENA}"}).json()
+    traza = client.get(f"{BASE}/ejecuciones/{respuesta['ejecucion_id']}")
+
+    assert traza.status_code == 200
+    tipos = [e["tipo"] for e in traza.json()["eventos"]]
+    assert "ruta" in tipos and "herramienta" in tipos and "borrador_pendiente" in tipos
+
+
+def test_una_ejecucion_inexistente_da_404(client, tmp_path, instalar):
+    instalar(_agente_vacio(tmp_path))
+    assert client.get(f"{BASE}/ejecuciones/ffffffffffff").status_code == 404
+    assert client.get(f"{BASE}/ejecuciones/..%2F..%2Fsecreto").status_code == 404

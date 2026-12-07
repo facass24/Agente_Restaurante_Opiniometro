@@ -105,6 +105,7 @@ class CadenaRedaccion:
             urgente=urgente,
             verificacion=verificacion,
             intentos=intentos,
+            queja=queja,
         )
 
     # ---------- Eslabón 1: extraer la queja ----------

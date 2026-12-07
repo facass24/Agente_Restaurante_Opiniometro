@@ -149,6 +149,7 @@ class BorradorRespuesta(BaseModel):
     urgente: bool = False
     verificacion: ResultadoVerificacion
     intentos: int = 1  # 1 = salió a la primera; 2 = hubo una reescritura
+    queja: Optional[QuejaExtraida] = None  # lo que entendió el primer eslabón (la persona lo ve al aprobar)    
 
 
 EstadoBorrador = Literal["pendiente", "aprobado", "editado", "rechazado"]
@@ -178,6 +179,7 @@ class BorradorGuardado(BaseModel):
     verificacion: ResultadoVerificacion
     intentos: int = 1
     exige_confirmacion: bool = False  # urgente o con observaciones
+    queja: Optional[QuejaExtraida] = None  # qué se quejó y qué pide el cliente
     estado: EstadoBorrador = "pendiente"
     # Datos de la decisión (vacíos mientras esté pendiente)
     decidido: Optional[str] = None

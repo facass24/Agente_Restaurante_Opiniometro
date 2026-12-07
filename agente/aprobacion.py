@@ -51,6 +51,7 @@ class ServicioAprobacion:
             texto=borrador.texto,
             verificacion=borrador.verificacion,
             intentos=borrador.intentos,
+            queja=borrador.queja,            
             exige_confirmacion=borrador.urgente or borrador.estado == "con_observaciones",
         )
         with self.almacen.candado:

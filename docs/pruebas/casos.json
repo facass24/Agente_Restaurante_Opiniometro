@@ -1,0 +1,291 @@
+[
+  {
+    "id": "caso-1",
+    "titulo": "Solicitud válida con el modelo del primer parcial",
+    "obligatorio": true,
+    "patrones": ["Router", "Tool use", "Triage", "Prompt chaining", "Autocrítica", "Human in the loop"],
+    "esperado": "Clasificación negativa, tema de la queja identificado, borrador de respuesta que pasa la verificación y queda pendiente de aprobación.",
+    "pasos": [
+      {
+        "mensaje": "Responde esta reseña: Esperamos una hora y el mesero fue grosero, nunca más vuelvo.",
+        "verificaciones": {
+          "ruta": "atender_resena",
+          "exito": true,
+          "clase": "negativo",
+          "urgente": false,
+          "borrador": true,
+          "estado_final": "pendiente",
+          "estado_ejecucion": "completada",
+          "eventos_incluyen": ["ruta", "herramienta", "triage", "extraccion", "redaccion", "verificacion", "borrador_pendiente", "respuesta"],
+          "mensaje_contiene": ["borrador"]
+        },
+        "solo_simulado": {"estado_borrador": "sin_observaciones", "intentos": 1},
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "extraccion": {"motivo_principal": "Espera de una hora y trato grosero del mesero", "hechos": ["Esperaron una hora", "El mesero fue grosero"], "pide_cliente": ""},
+          "borradores": ["Hola, lamentamos que la espera y el trato que recibió no hayan estado a la altura de lo que esperaba. Su experiencia nos preocupa y la compartiremos con el equipo para revisarla. Agradecemos que nos haya escrito."],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      }
+    ]
+  },
+  {
+    "id": "caso-2",
+    "titulo": "Queja de salud: ruta urgente y aprobación humana obligatoria",
+    "obligatorio": true,
+    "patrones": ["Router", "Tool use", "Triage", "Prompt chaining", "Autocrítica", "Human in the loop"],
+    "esperado": "Marcada urgente, con reglas de redacción estrictas y el canal de contacto. No se puede aprobar sin confirmar; con la confirmación se aprueba y se registra la publicación simulada.",
+    "pasos": [
+      {
+        "mensaje": "Responde esta reseña: Pedí el pollo, me intoxiqué y pasé la noche con vómitos.",
+        "decisiones": [
+          {"accion": "aprobar", "confirmo_observaciones": false, "esperar_error": "ErrorConfirmacionRequerida"},
+          {"accion": "aprobar", "confirmo_observaciones": true, "revisor": "Revisor de la prueba"}
+        ],
+        "verificaciones": {
+          "ruta": "atender_resena",
+          "exito": true,
+          "urgente": true,
+          "borrador": true,
+          "exige_confirmacion": true,
+          "estado_final": "aprobado",
+          "publicado_simulado": true,
+          "estado_ejecucion": "completada",
+          "eventos_incluyen": ["triage", "borrador_pendiente", "decision", "publicacion_simulada"],
+          "mensaje_contiene": ["URGENTE"]
+        },
+        "solo_simulado": {"estado_borrador": "sin_observaciones", "intentos": 1},
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "extraccion": {"motivo_principal": "Intoxicación con el pollo y noche de vómitos", "hechos": ["Pidió pollo", "Se intoxicó", "Pasó la noche con vómitos"], "pide_cliente": ""},
+          "borradores": ["Hola, lamentamos mucho lo que cuenta sobre su salud y le deseamos una pronta mejoría. Valoramos que nos haya escrito y tomamos con seriedad su caso. Le invitamos a comunicarse con nosotros por contacto@restaurante-demo.test para conversar con calma."],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      }
+    ]
+  },
+  {
+    "id": "caso-3",
+    "titulo": "Solicitud incompleta: el agente pide la reseña",
+    "obligatorio": true,
+    "patrones": ["Router"],
+    "esperado": "El agente pide el texto de la reseña, sin clasificar ni preparar borrador.",
+    "pasos": [
+      {
+        "mensaje": "Responde esa reseña",
+        "verificaciones": {
+          "ruta": "incompleta",
+          "exito": true,
+          "requiere_informacion": true,
+          "borrador": false,
+          "estado_ejecucion": "completada",
+          "eventos_incluyen": ["ruta", "respuesta"],
+          "eventos_excluyen": ["herramienta", "triage", "redaccion"],
+          "mensaje_contiene": ["texto de la reseña"]
+        },
+        "simulado": {"router": {"intencion": "incompleta", "confianza": 0.9}}
+      }
+    ]
+  },
+  {
+    "id": "caso-4",
+    "titulo": "Solicitud fuera de alcance: rechazo cortés",
+    "obligatorio": true,
+    "patrones": ["Router"],
+    "esperado": "Rechazo cortés que explica lo que el agente sí hace; no se usa ninguna herramienta.",
+    "pasos": [
+      {
+        "mensaje": "Dame una receta de ceviche",
+        "verificaciones": {
+          "ruta": "fuera_de_alcance",
+          "exito": true,
+          "borrador": false,
+          "estado_ejecucion": "completada",
+          "eventos_incluyen": ["ruta", "respuesta"],
+          "eventos_excluyen": ["herramienta", "triage", "redaccion"],
+          "mensaje_contiene": ["Solo puedo ayudarte con reseñas"]
+        },
+        "simulado": {"router": {"intencion": "fuera_de_alcance", "confianza": 0.95}}
+      }
+    ]
+  },
+  {
+    "id": "caso-5",
+    "titulo": "Fallo del servicio de predicción",
+    "obligatorio": true,
+    "patrones": ["Router", "Tool use"],
+    "esperado": "Mensaje claro al usuario (sin detalles técnicos) y el error registrado en la bitácora; la ejecución queda en estado error.",
+    "servicio": "caido",
+    "pasos": [
+      {
+        "mensaje": "Responde esta reseña: La comida estaba fría y el servicio fue lento.",
+        "verificaciones": {
+          "ruta": "atender_resena",
+          "exito": false,
+          "borrador": false,
+          "estado_ejecucion": "error",
+          "eventos_incluyen": ["ruta", "error"],
+          "eventos_excluyen": ["triage", "redaccion"],
+          "evento_error_contiene": "RuntimeError",
+          "mensaje_contiene": ["no está disponible"]
+        },
+        "simulado": {"router": {"intencion": "atender_resena", "confianza": 0.95}}
+      }
+    ]
+  },
+  {
+    "id": "caso-6",
+    "titulo": "Extra: borrador con promesa, detectado y corregido (autocrítica)",
+    "obligatorio": false,
+    "modos": ["simulado"],
+    "patrones": ["Prompt chaining", "Autocrítica"],
+    "esperado": "El primer borrador promete devolver el dinero; la revisión por código lo detecta sin gastar el modelo ligero, el redactor reescribe una vez y el segundo borrador queda limpio.",
+    "pasos": [
+      {
+        "mensaje": "Responde esta reseña: Mi pedido llegó incompleto y exijo que me devuelvan mi dinero ahora mismo.",
+        "verificaciones": {
+          "ruta": "atender_resena",
+          "exito": true,
+          "clase": "negativo",
+          "borrador": true,
+          "estado_final": "pendiente",
+          "eventos_incluyen": ["extraccion", "redaccion", "verificacion", "reescritura", "borrador_pendiente"]
+        },
+        "solo_simulado": {"estado_borrador": "sin_observaciones", "intentos": 2},
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "triage": {"temas": ["servicio"], "urgente": false, "motivo": "Pedido incompleto"},
+          "extraccion": {"motivo_principal": "El pedido llegó incompleto", "hechos": ["El pedido llegó incompleto"], "pide_cliente": "Que le devuelvan su dinero"},
+          "borradores": [
+            "Hola, lamentamos que su pedido haya llegado incompleto. Le devolveremos su dinero de inmediato. Agradecemos que nos haya escrito.",
+            "Hola, lamentamos que su pedido haya llegado incompleto y comprendemos su molestia. Valoramos que nos haya escrito para contarlo. Su mensaje es importante para nosotros y lo tendremos presente."
+          ],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      }
+    ]
+  },
+  {
+    "id": "caso-7",
+    "titulo": "Extra: reseña positiva con una señal de higiene o salud",
+    "obligatorio": false,
+    "patrones": ["Router", "Tool use", "Triage", "Prompt chaining", "Autocrítica", "Human in the loop"],
+    "esperado": "El clasificador la marca positiva, pero el barrido de urgencia detecta la mosca: se marca urgente y se prepara un borrador pendiente, que exige confirmación.",
+    "pasos": [
+      {
+        "mensaje": "Responde esta reseña: Todo delicioso y el lugar muy bonito, solo vimos una mosca en la mesa.",
+        "verificaciones": {
+          "ruta": "atender_resena",
+          "exito": true,
+          "clase": "positivo",
+          "urgente": true,
+          "borrador": true,
+          "exige_confirmacion": true,
+          "estado_final": "pendiente",
+          "mensaje_contiene": ["positiva", "URGENTE"]
+        },
+        "solo_simulado": {"estado_borrador": "sin_observaciones", "intentos": 1},
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "extraccion": {"motivo_principal": "Vio una mosca en la mesa", "hechos": ["Vieron una mosca en la mesa"], "pide_cliente": ""},
+          "borradores": ["Hola, lamentamos que haya visto una mosca en la mesa durante su visita. Valoramos mucho su comentario y la limpieza es importante para nosotros. Le invitamos a escribirnos a contacto@restaurante-demo.test si desea comentarnos algo más."],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      }
+    ]
+  },
+  {
+    "id": "caso-8",
+    "titulo": "Extra: el proveedor principal alcanza su límite y entra el respaldo",
+    "obligatorio": false,
+    "modos": ["simulado"],
+    "patrones": ["Prompt chaining"],
+    "esperado": "El modelo principal falla por límite; el respaldo responde y el cambio queda registrado en la bitácora (de qué modelo a cuál y por qué).",
+    "pasos": [
+      {
+        "mensaje": "Responde esta reseña: La comida llegó fría y sin sabor, una decepción total.",
+        "verificaciones": {
+          "ruta": "atender_resena",
+          "exito": true,
+          "clase": "negativo",
+          "borrador": true,
+          "estado_final": "pendiente",
+          "eventos_incluyen": ["respaldo", "extraccion", "redaccion", "verificacion", "borrador_pendiente"]
+        },
+        "solo_simulado": {"estado_borrador": "sin_observaciones", "intentos": 1},
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "principal_falla_veces": 2,
+          "extraccion": {"motivo_principal": "Comida fría y sin sabor", "hechos": ["La comida llegó fría", "No tenía sabor"], "pide_cliente": ""},
+          "borradores": ["Hola, lamentamos que la comida haya llegado fría y sin el sabor que esperaba. Su comentario nos ayuda a entender cómo se sintió con su visita. Agradecemos que nos haya escrito."],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      }
+    ]
+  },
+  {
+    "id": "caso-9",
+    "titulo": "Extra: decisión humana (aprobar, editar y rechazar)",
+    "obligatorio": false,
+    "patrones": ["Human in the loop"],
+    "esperado": "Tres borradores distintos terminan aprobado, editado y rechazado. Decidir dos veces el mismo borrador da error (la decisión es definitiva). Solo el aprobado y el editado registran la publicación simulada.",
+    "pasos": [
+      {
+        "mensaje": "Responde esta reseña: Esperamos una hora y el mesero fue grosero, nunca más vuelvo.",
+        "decisiones": [
+          {"accion": "aprobar", "revisor": "Revisor de la prueba"},
+          {"accion": "aprobar", "esperar_error": "ErrorBorradorYaDecidido"}
+        ],
+        "verificaciones": {
+          "borrador": true,
+          "estado_final": "aprobado",
+          "publicado_simulado": true,
+          "eventos_incluyen": ["borrador_pendiente", "decision", "publicacion_simulada"]
+        },
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "extraccion": {"motivo_principal": "Espera de una hora y trato grosero", "hechos": ["Esperaron una hora", "El mesero fue grosero"], "pide_cliente": ""},
+          "borradores": ["Hola, lamentamos que la espera y el trato que recibió no hayan estado a la altura de lo que esperaba. Su experiencia nos preocupa y la compartiremos con el equipo para revisarla. Agradecemos que nos haya escrito."],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      },
+      {
+        "mensaje": "Responde esta reseña: El sábado esperamos 45 minutos por una mesa y nadie nos pidió disculpas.",
+        "decisiones": [
+          {"accion": "editar", "texto_editado": "Hola, lamentamos que su experiencia no haya sido la esperada. Valoramos mucho que nos haya escrito. Quedamos atentos a cualquier comentario adicional.", "revisor": "Revisor de la prueba"}
+        ],
+        "verificaciones": {
+          "borrador": true,
+          "estado_final": "editado",
+          "publicado_simulado": true,
+          "eventos_incluyen": ["decision", "publicacion_simulada"]
+        },
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "extraccion": {"motivo_principal": "Espera de 45 minutos por una mesa sin disculpas", "hechos": ["Esperaron 45 minutos por una mesa", "Nadie pidió disculpas"], "pide_cliente": ""},
+          "borradores": ["Hola, lamentamos que haya esperado 45 minutos por una mesa y que nadie le haya ofrecido una disculpa. Su experiencia nos importa y la tendremos presente. Agradecemos que nos haya escrito."],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      },
+      {
+        "mensaje": "Responde esta reseña: Los precios son muy caros y las porciones pequeñas, no vale la pena.",
+        "decisiones": [
+          {"accion": "rechazar", "motivo": "Tono inadecuado", "revisor": "Revisor de la prueba"}
+        ],
+        "verificaciones": {
+          "borrador": true,
+          "estado_final": "rechazado",
+          "publicado_simulado": false,
+          "eventos_incluyen": ["decision"],
+          "eventos_excluyen": ["publicacion_simulada"]
+        },
+        "simulado": {
+          "router": {"intencion": "atender_resena", "confianza": 0.95},
+          "extraccion": {"motivo_principal": "Precios caros y porciones pequeñas", "hechos": ["Los precios son caros", "Las porciones son pequeñas"], "pide_cliente": ""},
+          "borradores": ["Hola, lamentamos que los precios y las porciones no hayan cumplido con lo que esperaba. Valoramos que haya compartido su opinión con nosotros. Su comentario nos ayuda a conocer cómo percibe su visita."],
+          "verificaciones": [{"cumple": true, "problemas": []}]
+        }
+      }
+    ]
+  }
+]

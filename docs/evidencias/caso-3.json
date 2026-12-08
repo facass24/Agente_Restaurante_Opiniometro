@@ -1,0 +1,53 @@
+{
+  "id": "4b608c0703d5",
+  "iniciada": "2026-12-08T10:48:16",
+  "finalizada": "2026-12-08T10:48:16",
+  "solicitud": "Responde esa reseña",
+  "estado": "completada",
+  "eventos": [
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 400
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 630,
+        "tokens_salida": 63
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "ruta",
+      "nombre": "router",
+      "argumentos": {},
+      "resultado": {
+        "intencion": "incompleta",
+        "confianza": 0.93,
+        "motivo": "Quiere atender una reseña pero no la incluye.",
+        "texto_resena": null
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "respuesta",
+      "nombre": "",
+      "argumentos": {},
+      "resultado": {
+        "ejecucion_id": "4b608c0703d5",
+        "exito": true,
+        "ruta": "incompleta",
+        "mensaje": "Necesito el texto de la reseña que quieres atender. Pégalo en tu mensaje, por ejemplo: Responde esta reseña: \"La comida llegó fría y el mesero fue grosero.\"",
+        "requiere_informacion": true,
+        "clasificacion": null,
+        "triage": null,
+        "borrador": null
+      },
+      "hora": "2026-12-08T10:48:16"
+    }
+  ]
+}

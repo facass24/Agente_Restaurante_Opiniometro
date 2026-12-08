@@ -1,0 +1,53 @@
+{
+  "id": "ff058dc877d4",
+  "iniciada": "2026-12-08T10:48:16",
+  "finalizada": "2026-12-08T10:48:16",
+  "solicitud": "Dame una receta de ceviche",
+  "estado": "completada",
+  "eventos": [
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 400
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 632,
+        "tokens_salida": 54
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "ruta",
+      "nombre": "router",
+      "argumentos": {},
+      "resultado": {
+        "intencion": "fuera_de_alcance",
+        "confianza": 0.98,
+        "motivo": "No trata de reseñas del restaurante.",
+        "texto_resena": null
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "respuesta",
+      "nombre": "",
+      "argumentos": {},
+      "resultado": {
+        "ejecucion_id": "ff058dc877d4",
+        "exito": true,
+        "ruta": "fuera_de_alcance",
+        "mensaje": "Solo puedo ayudarte con reseñas de tu restaurante: clasificar si son positivas o negativas y preparar un borrador de respuesta para las negativas. Pásame el texto de una reseña.",
+        "requiere_informacion": false,
+        "clasificacion": null,
+        "triage": null,
+        "borrador": null
+      },
+      "hora": "2026-12-08T10:48:16"
+    }
+  ]
+}

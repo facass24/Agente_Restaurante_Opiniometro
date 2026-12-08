@@ -1,0 +1,82 @@
+{
+  "fecha": "2026-12-08T10:48:17",
+  "modo": "real",
+  "proveedor": "groq",
+  "modelo_principal": "openai/gpt-oss-120b",
+  "modelo_ligero": "openai/gpt-oss-20b",
+  "respaldo": "gemini-3.5-flash-lite",
+  "casos": [
+    {
+      "caso": "caso-1",
+      "paso": 1,
+      "archivo": "caso-1.json",
+      "ejecucion": "8c097e9698ff",
+      "estado": "completada",
+      "cumple": true
+    },
+    {
+      "caso": "caso-2",
+      "paso": 1,
+      "archivo": "caso-2.json",
+      "ejecucion": "38546430510a",
+      "estado": "completada",
+      "cumple": true
+    },
+    {
+      "caso": "caso-3",
+      "paso": 1,
+      "archivo": "caso-3.json",
+      "ejecucion": "4b608c0703d5",
+      "estado": "completada",
+      "cumple": true
+    },
+    {
+      "caso": "caso-4",
+      "paso": 1,
+      "archivo": "caso-4.json",
+      "ejecucion": "ff058dc877d4",
+      "estado": "completada",
+      "cumple": true
+    },
+    {
+      "caso": "caso-5",
+      "paso": 1,
+      "archivo": "caso-5.json",
+      "ejecucion": "741e347ca33a",
+      "estado": "error",
+      "cumple": true
+    },
+    {
+      "caso": "caso-7",
+      "paso": 1,
+      "archivo": "caso-7.json",
+      "ejecucion": "276dbe3d6521",
+      "estado": "completada",
+      "cumple": true
+    },
+    {
+      "caso": "caso-9",
+      "paso": 1,
+      "archivo": "caso-9-paso-1.json",
+      "ejecucion": "5ebe93fb205f",
+      "estado": "completada",
+      "cumple": true
+    },
+    {
+      "caso": "caso-9",
+      "paso": 2,
+      "archivo": "caso-9-paso-2.json",
+      "ejecucion": "1590055297f6",
+      "estado": "completada",
+      "cumple": true
+    },
+    {
+      "caso": "caso-9",
+      "paso": 3,
+      "archivo": "caso-9-paso-3.json",
+      "ejecucion": "59c8bd7f3a4b",
+      "estado": "completada",
+      "cumple": true
+    }
+  ]
+}

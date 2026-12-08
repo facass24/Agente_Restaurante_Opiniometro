@@ -1,0 +1,238 @@
+{
+  "id": "8c097e9698ff",
+  "iniciada": "2026-12-08T10:48:16",
+  "finalizada": "2026-12-08T10:48:16",
+  "solicitud": "Responde esta reseña: Esperamos una hora y el mesero fue grosero, nunca más vuelvo.",
+  "estado": "completada",
+  "eventos": [
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 400
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 648,
+        "tokens_salida": 92
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "ruta",
+      "nombre": "router",
+      "argumentos": {},
+      "resultado": {
+        "intencion": "atender_resena",
+        "confianza": 0.99,
+        "motivo": "El mensaje contiene una reseña completa.",
+        "texto_resena": "Esperamos una hora y el mesero fue grosero, nunca más vuelvo."
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "herramienta",
+      "nombre": "predecir",
+      "argumentos": {
+        "texto": "Esperamos una hora y el mesero fue grosero, nunca más vuelvo."
+      },
+      "resultado": {
+        "clase": "negativo",
+        "probabilidad": 0.947,
+        "confianza_porcentaje": 94.7,
+        "modelo_usado": "Regresión Logística (TF-IDF)"
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "triage",
+      "nombre": "triage",
+      "argumentos": {},
+      "resultado": {
+        "temas": [
+          "trato_personal",
+          "tiempo_espera",
+          "servicio"
+        ],
+        "tema_principal": "trato_personal",
+        "urgencia": "normal",
+        "metodo": "reglas",
+        "palabras_detectadas": {
+          "trato_personal": [
+            "grosero*"
+          ],
+          "tiempo_espera": [
+            "esperamos",
+            "una hora"
+          ],
+          "servicio": [
+            "mesero*"
+          ]
+        },
+        "triage_incompleto": false,
+        "motivo": ""
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 311,
+        "tokens_salida": 86
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "extraccion",
+      "nombre": "extraer",
+      "argumentos": {},
+      "resultado": {
+        "motivo_principal": "Servicio lento y mesero grosero",
+        "hechos": [
+          "Esperaron una hora",
+          "El mesero fue grosero"
+        ],
+        "pide_cliente": "",
+        "degradada": false
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 600
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 535,
+        "tokens_salida": 75
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "redaccion",
+      "nombre": "redactar",
+      "argumentos": {
+        "urgente": false,
+        "tema": "trato del personal"
+      },
+      "resultado": "Hola, lamentamos mucho que haya tenido que esperar tanto tiempo y que el trato recibido no haya sido el adecuado. Entendemos lo frustrante que puede resultar una experiencia así. Le agradecemos que nos haya compartido su percepción.",
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 599,
+        "tokens_salida": 143
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "verificacion",
+      "nombre": "verificar",
+      "argumentos": {},
+      "resultado": {
+        "aprobado": true,
+        "problemas": [],
+        "incompleta": false
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "borrador_pendiente",
+      "nombre": "aprobacion",
+      "argumentos": {},
+      "resultado": {
+        "borrador_id": "b9252057722b"
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "respuesta",
+      "nombre": "",
+      "argumentos": {},
+      "resultado": {
+        "ejecucion_id": "8c097e9698ff",
+        "exito": true,
+        "ruta": "atender_resena",
+        "mensaje": "El clasificador marcó la reseña como negativo (94.7% de confianza). Tema principal: trato del personal. Preparé un borrador de respuesta, pendiente de aprobación.",
+        "requiere_informacion": false,
+        "clasificacion": {
+          "clase": "negativo",
+          "probabilidad": 0.947,
+          "confianza_porcentaje": 94.7,
+          "modelo_usado": "Regresión Logística (TF-IDF)"
+        },
+        "triage": {
+          "temas": [
+            "trato_personal",
+            "tiempo_espera",
+            "servicio"
+          ],
+          "tema_principal": "trato_personal",
+          "urgencia": "normal",
+          "metodo": "reglas",
+          "palabras_detectadas": {
+            "trato_personal": [
+              "grosero*"
+            ],
+            "tiempo_espera": [
+              "esperamos",
+              "una hora"
+            ],
+            "servicio": [
+              "mesero*"
+            ]
+          },
+          "triage_incompleto": false,
+          "motivo": ""
+        },
+        "borrador": {
+          "id": "b9252057722b",
+          "texto": "Hola, lamentamos mucho que haya tenido que esperar tanto tiempo y que el trato recibido no haya sido el adecuado. Entendemos lo frustrante que puede resultar una experiencia así. Le agradecemos que nos haya compartido su percepción.",
+          "estado": "sin_observaciones",
+          "urgente": false,
+          "verificacion": {
+            "aprobado": true,
+            "problemas": [],
+            "incompleta": false
+          },
+          "intentos": 1,
+          "queja": {
+            "motivo_principal": "Servicio lento y mesero grosero",
+            "hechos": [
+              "Esperaron una hora",
+              "El mesero fue grosero"
+            ],
+            "pide_cliente": "",
+            "degradada": false
+          }
+        }
+      },
+      "hora": "2026-12-08T10:48:16"
+    }
+  ]
+}

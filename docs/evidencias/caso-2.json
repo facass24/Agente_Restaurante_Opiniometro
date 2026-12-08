@@ -1,0 +1,251 @@
+{
+  "id": "38546430510a",
+  "iniciada": "2026-12-08T10:48:16",
+  "finalizada": "2026-12-08T10:48:16",
+  "solicitud": "Responde esta reseña: Pedí el pollo, me intoxiqué y pasé la noche con vómitos.",
+  "estado": "completada",
+  "eventos": [
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 400
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 649,
+        "tokens_salida": 97
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "ruta",
+      "nombre": "router",
+      "argumentos": {},
+      "resultado": {
+        "intencion": "atender_resena",
+        "confianza": 0.99,
+        "motivo": "Contiene el texto de una reseña de cliente.",
+        "texto_resena": "Pedí el pollo, me intoxiqué y pasé la noche con vómitos."
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "herramienta",
+      "nombre": "predecir",
+      "argumentos": {
+        "texto": "Pedí el pollo, me intoxiqué y pasé la noche con vómitos."
+      },
+      "resultado": {
+        "clase": "positivo",
+        "probabilidad": 0.9094,
+        "confianza_porcentaje": 90.9,
+        "modelo_usado": "Regresión Logística (TF-IDF)"
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "triage",
+      "nombre": "triage",
+      "argumentos": {},
+      "resultado": {
+        "temas": [
+          "higiene_salud"
+        ],
+        "tema_principal": "higiene_salud",
+        "urgencia": "urgente",
+        "metodo": "reglas",
+        "palabras_detectadas": {
+          "higiene_salud": [
+            "intoxiq*",
+            "vomit*"
+          ]
+        },
+        "triage_incompleto": false,
+        "motivo": "Reseña positiva con palabras de higiene o salud: conviene revisarla."
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 312,
+        "tokens_salida": 99
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "extraccion",
+      "nombre": "extraer",
+      "argumentos": {},
+      "resultado": {
+        "motivo_principal": "Intoxicación alimentaria tras consumir el pollo",
+        "hechos": [
+          "Pedí el pollo",
+          "Me intoxiqué",
+          "Pasé la noche con vómitos"
+        ],
+        "pide_cliente": "",
+        "degradada": false
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 600
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 602,
+        "tokens_salida": 94
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "redaccion",
+      "nombre": "redactar",
+      "argumentos": {
+        "urgente": true,
+        "tema": "higiene o salud"
+      },
+      "resultado": "Hola, lamentamos mucho la experiencia que ha tenido y sentimos mucho que se haya sentido mal después de su visita. Su salud y bienestar son muy importantes para nosotros. Le agradecemos que nos lo haya comunicado y le invitamos a ponerse en contacto con nosotros a través de contacto@restaurante-demo.test para poder atender su situación.",
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 677,
+        "tokens_salida": 129
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "verificacion",
+      "nombre": "verificar",
+      "argumentos": {},
+      "resultado": {
+        "aprobado": true,
+        "problemas": [],
+        "incompleta": false
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "borrador_pendiente",
+      "nombre": "aprobacion",
+      "argumentos": {},
+      "resultado": {
+        "borrador_id": "87d1f8c8ccaa"
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "respuesta",
+      "nombre": "",
+      "argumentos": {},
+      "resultado": {
+        "ejecucion_id": "38546430510a",
+        "exito": true,
+        "ruta": "atender_resena",
+        "mensaje": "El clasificador marcó la reseña como positivo (90.9% de confianza). URGENTE: menciona posibles problemas de higiene o salud. Aunque el clasificador la marcó como positiva, por la urgencia conviene revisarla con cuidado. Preparé un borrador de respuesta, pendiente de aprobación.",
+        "requiere_informacion": false,
+        "clasificacion": {
+          "clase": "positivo",
+          "probabilidad": 0.9094,
+          "confianza_porcentaje": 90.9,
+          "modelo_usado": "Regresión Logística (TF-IDF)"
+        },
+        "triage": {
+          "temas": [
+            "higiene_salud"
+          ],
+          "tema_principal": "higiene_salud",
+          "urgencia": "urgente",
+          "metodo": "reglas",
+          "palabras_detectadas": {
+            "higiene_salud": [
+              "intoxiq*",
+              "vomit*"
+            ]
+          },
+          "triage_incompleto": false,
+          "motivo": "Reseña positiva con palabras de higiene o salud: conviene revisarla."
+        },
+        "borrador": {
+          "id": "87d1f8c8ccaa",
+          "texto": "Hola, lamentamos mucho la experiencia que ha tenido y sentimos mucho que se haya sentido mal después de su visita. Su salud y bienestar son muy importantes para nosotros. Le agradecemos que nos lo haya comunicado y le invitamos a ponerse en contacto con nosotros a través de contacto@restaurante-demo.test para poder atender su situación.",
+          "estado": "sin_observaciones",
+          "urgente": true,
+          "verificacion": {
+            "aprobado": true,
+            "problemas": [],
+            "incompleta": false
+          },
+          "intentos": 1,
+          "queja": {
+            "motivo_principal": "Intoxicación alimentaria tras consumir el pollo",
+            "hechos": [
+              "Pedí el pollo",
+              "Me intoxiqué",
+              "Pasé la noche con vómitos"
+            ],
+            "pide_cliente": "",
+            "degradada": false
+          }
+        }
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "decision",
+      "nombre": "humano",
+      "argumentos": {
+        "accion": "aprobar",
+        "revisor": "Revisor de la prueba",
+        "confirmo_observaciones": true
+      },
+      "resultado": {
+        "borrador_id": "87d1f8c8ccaa",
+        "estado": "aprobado",
+        "motivo": null
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "publicacion_simulada",
+      "nombre": "publicar_respuesta",
+      "argumentos": {},
+      "resultado": {
+        "borrador_id": "87d1f8c8ccaa",
+        "texto": "Hola, lamentamos mucho la experiencia que ha tenido y sentimos mucho que se haya sentido mal después de su visita. Su salud y bienestar son muy importantes para nosotros. Le agradecemos que nos lo haya comunicado y le invitamos a ponerse en contacto con nosotros a través de contacto@restaurante-demo.test para poder atender su situación.",
+        "hora": "2026-12-08T10:48:16",
+        "aviso": "Publicación simulada: no se envió nada a ninguna plataforma."
+      },
+      "hora": "2026-12-08T10:48:16"
+    }
+  ]
+}

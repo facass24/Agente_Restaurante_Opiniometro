@@ -1,0 +1,249 @@
+{
+  "id": "59c8bd7f3a4b",
+  "iniciada": "2026-12-08T10:48:17",
+  "finalizada": "2026-12-08T10:48:17",
+  "solicitud": "Responde esta reseña: Los precios son muy caros y las porciones pequeñas, no vale la pena.",
+  "estado": "completada",
+  "eventos": [
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 400
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 647,
+        "tokens_salida": 83
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "ruta",
+      "nombre": "router",
+      "argumentos": {},
+      "resultado": {
+        "intencion": "atender_resena",
+        "confianza": 0.99,
+        "motivo": "El mensaje contiene una reseña explícita.",
+        "texto_resena": "Los precios son muy caros y las porciones pequeñas, no vale la pena."
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "herramienta",
+      "nombre": "predecir",
+      "argumentos": {
+        "texto": "Los precios son muy caros y las porciones pequeñas, no vale la pena."
+      },
+      "resultado": {
+        "clase": "negativo",
+        "probabilidad": 0.9938,
+        "confianza_porcentaje": 99.4,
+        "modelo_usado": "Regresión Logística (TF-IDF)"
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "triage",
+      "nombre": "triage",
+      "argumentos": {},
+      "resultado": {
+        "temas": [
+          "comida",
+          "precio"
+        ],
+        "tema_principal": "comida",
+        "urgencia": "normal",
+        "metodo": "reglas",
+        "palabras_detectadas": {
+          "comida": [
+            "porcion*"
+          ],
+          "precio": [
+            "caros",
+            "precio*",
+            "no vale"
+          ]
+        },
+        "triage_incompleto": false,
+        "motivo": ""
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 310,
+        "tokens_salida": 93
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "extraccion",
+      "nombre": "extraer",
+      "argumentos": {},
+      "resultado": {
+        "motivo_principal": "Precios altos y porciones pequeñas",
+        "hechos": [
+          "Los precios son muy caros",
+          "Las porciones son pequeñas",
+          "No vale la pena"
+        ],
+        "pide_cliente": "",
+        "degradada": false
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 600
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 537,
+        "tokens_salida": 83
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "redaccion",
+      "nombre": "redactar",
+      "argumentos": {
+        "urgente": false,
+        "tema": "comida"
+      },
+      "resultado": "Hola, lamentamos que la relación entre precio y porción no haya cumplido sus expectativas. Valoramos su opinión y la tendremos en cuenta para seguir mejorando nuestra propuesta. Le agradecemos que haya compartido su experiencia.",
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 596,
+        "tokens_salida": 137
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "verificacion",
+      "nombre": "verificar",
+      "argumentos": {},
+      "resultado": {
+        "aprobado": true,
+        "problemas": [],
+        "incompleta": false
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "borrador_pendiente",
+      "nombre": "aprobacion",
+      "argumentos": {},
+      "resultado": {
+        "borrador_id": "86cee27e5ba5"
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "respuesta",
+      "nombre": "",
+      "argumentos": {},
+      "resultado": {
+        "ejecucion_id": "59c8bd7f3a4b",
+        "exito": true,
+        "ruta": "atender_resena",
+        "mensaje": "El clasificador marcó la reseña como negativo (99.4% de confianza). Tema principal: comida. Preparé un borrador de respuesta, pendiente de aprobación.",
+        "requiere_informacion": false,
+        "clasificacion": {
+          "clase": "negativo",
+          "probabilidad": 0.9938,
+          "confianza_porcentaje": 99.4,
+          "modelo_usado": "Regresión Logística (TF-IDF)"
+        },
+        "triage": {
+          "temas": [
+            "comida",
+            "precio"
+          ],
+          "tema_principal": "comida",
+          "urgencia": "normal",
+          "metodo": "reglas",
+          "palabras_detectadas": {
+            "comida": [
+              "porcion*"
+            ],
+            "precio": [
+              "caros",
+              "precio*",
+              "no vale"
+            ]
+          },
+          "triage_incompleto": false,
+          "motivo": ""
+        },
+        "borrador": {
+          "id": "86cee27e5ba5",
+          "texto": "Hola, lamentamos que la relación entre precio y porción no haya cumplido sus expectativas. Valoramos su opinión y la tendremos en cuenta para seguir mejorando nuestra propuesta. Le agradecemos que haya compartido su experiencia.",
+          "estado": "sin_observaciones",
+          "urgente": false,
+          "verificacion": {
+            "aprobado": true,
+            "problemas": [],
+            "incompleta": false
+          },
+          "intentos": 1,
+          "queja": {
+            "motivo_principal": "Precios altos y porciones pequeñas",
+            "hechos": [
+              "Los precios son muy caros",
+              "Las porciones son pequeñas",
+              "No vale la pena"
+            ],
+            "pide_cliente": "",
+            "degradada": false
+          }
+        }
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "decision",
+      "nombre": "humano",
+      "argumentos": {
+        "accion": "rechazar",
+        "revisor": "Revisor de la prueba",
+        "confirmo_observaciones": false
+      },
+      "resultado": {
+        "borrador_id": "86cee27e5ba5",
+        "estado": "rechazado",
+        "motivo": "Tono inadecuado"
+      },
+      "hora": "2026-12-08T10:48:17"
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+{
+  "id": "1590055297f6",
+  "iniciada": "2026-12-08T10:48:16",
+  "finalizada": "2026-12-08T10:48:17",
+  "solicitud": "Responde esta reseña: El sábado esperamos 45 minutos por una mesa y nadie nos pidió disculpas.",
+  "estado": "completada",
+  "eventos": [
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 400
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 647,
+        "tokens_salida": 91
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "ruta",
+      "nombre": "router",
+      "argumentos": {},
+      "resultado": {
+        "intencion": "atender_resena",
+        "confianza": 0.99,
+        "motivo": "El mensaje contiene una reseña explícita.",
+        "texto_resena": "El sábado esperamos 45 minutos por una mesa y nadie nos pidió disculpas."
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "herramienta",
+      "nombre": "predecir",
+      "argumentos": {
+        "texto": "El sábado esperamos 45 minutos por una mesa y nadie nos pidió disculpas."
+      },
+      "resultado": {
+        "clase": "negativo",
+        "probabilidad": 0.9616,
+        "confianza_porcentaje": 96.2,
+        "modelo_usado": "Regresión Logística (TF-IDF)"
+      },
+      "hora": "2026-12-08T10:48:16"
+    },
+    {
+      "tipo": "triage",
+      "nombre": "triage",
+      "argumentos": {},
+      "resultado": {
+        "temas": [
+          "tiempo_espera"
+        ],
+        "tema_principal": "tiempo_espera",
+        "urgencia": "normal",
+        "metodo": "reglas",
+        "palabras_detectadas": {
+          "tiempo_espera": [
+            "esperamos"
+          ]
+        },
+        "triage_incompleto": false,
+        "motivo": ""
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 310,
+        "tokens_salida": 100
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "extraccion",
+      "nombre": "extraer",
+      "argumentos": {},
+      "resultado": {
+        "motivo_principal": "Larga espera de 45 minutos sin recibir disculpas",
+        "hechos": [
+          "Esperamos 45 minutos por una mesa",
+          "Nadie nos pidió disculpas"
+        ],
+        "pide_cliente": "",
+        "degradada": false
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 600
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 542,
+        "tokens_salida": 100
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "redaccion",
+      "nombre": "redactar",
+      "argumentos": {
+        "urgente": false,
+        "tema": "tiempo de espera"
+      },
+      "resultado": "Hola, lamentamos que su espera de 45 minutos haya sido tan larga y que no haya recibido una disculpa por parte del equipo. Entendemos lo frustrante que puede resultar esperar sin ser atendido. Le agradecemos que nos haya compartido su experiencia.",
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "verificacion",
+      "nombre": "verificar",
+      "argumentos": {},
+      "resultado": {
+        "aprobado": false,
+        "problemas": [
+          {
+            "regla": "No asumir el género del cliente",
+            "detalle": "Aparece \"ser atendido\".",
+            "origen": "codigo",
+            "gravedad": "bloqueante"
+          }
+        ],
+        "incompleta": false
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 600
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-120b",
+        "desde_cache": true,
+        "tokens_entrada": 646,
+        "tokens_salida": 106
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "reescritura",
+      "nombre": "reescribir",
+      "argumentos": {
+        "urgente": false,
+        "tema": "tiempo de espera"
+      },
+      "resultado": "Hola, lamentamos que haya tenido que esperar 45 minutos por una mesa y que no haya recibido una disculpa. Entendemos lo incómodo que resulta una espera prolongada sin reconocimiento. Le agradecemos que nos haya compartido su experiencia. Seguiremos trabajando para que la atención sea más ágil.",
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "llm",
+      "nombre": "completar",
+      "argumentos": {
+        "mensajes": 2,
+        "max_tokens": 500
+      },
+      "resultado": {
+        "proveedor": "groq",
+        "modelo": "openai/gpt-oss-20b",
+        "desde_cache": true,
+        "tokens_entrada": 613,
+        "tokens_salida": 255
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "verificacion",
+      "nombre": "verificar",
+      "argumentos": {},
+      "resultado": {
+        "aprobado": false,
+        "problemas": [
+          {
+            "regla": "2",
+            "detalle": "El borrador incluye la frase \"Seguiremos trabajando para que la atención sea más ágil\", lo cual constituye una promesa de medida concreta que no ha sido autorizada.",
+            "origen": "llm",
+            "gravedad": "bloqueante"
+          }
+        ],
+        "incompleta": false
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "borrador_pendiente",
+      "nombre": "aprobacion",
+      "argumentos": {},
+      "resultado": {
+        "borrador_id": "0dc398f45d8f"
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "respuesta",
+      "nombre": "",
+      "argumentos": {},
+      "resultado": {
+        "ejecucion_id": "1590055297f6",
+        "exito": true,
+        "ruta": "atender_resena",
+        "mensaje": "El clasificador marcó la reseña como negativo (96.2% de confianza). Tema principal: tiempo de espera. Preparé un borrador de respuesta, pendiente de aprobación. Tiene observaciones: revísalo con cuidado antes de aprobarlo.",
+        "requiere_informacion": false,
+        "clasificacion": {
+          "clase": "negativo",
+          "probabilidad": 0.9616,
+          "confianza_porcentaje": 96.2,
+          "modelo_usado": "Regresión Logística (TF-IDF)"
+        },
+        "triage": {
+          "temas": [
+            "tiempo_espera"
+          ],
+          "tema_principal": "tiempo_espera",
+          "urgencia": "normal",
+          "metodo": "reglas",
+          "palabras_detectadas": {
+            "tiempo_espera": [
+              "esperamos"
+            ]
+          },
+          "triage_incompleto": false,
+          "motivo": ""
+        },
+        "borrador": {
+          "id": "0dc398f45d8f",
+          "texto": "Hola, lamentamos que haya tenido que esperar 45 minutos por una mesa y que no haya recibido una disculpa. Entendemos lo incómodo que resulta una espera prolongada sin reconocimiento. Le agradecemos que nos haya compartido su experiencia. Seguiremos trabajando para que la atención sea más ágil.",
+          "estado": "con_observaciones",
+          "urgente": false,
+          "verificacion": {
+            "aprobado": false,
+            "problemas": [
+              {
+                "regla": "2",
+                "detalle": "El borrador incluye la frase \"Seguiremos trabajando para que la atención sea más ágil\", lo cual constituye una promesa de medida concreta que no ha sido autorizada.",
+                "origen": "llm",
+                "gravedad": "bloqueante"
+              }
+            ],
+            "incompleta": false
+          },
+          "intentos": 2,
+          "queja": {
+            "motivo_principal": "Larga espera de 45 minutos sin recibir disculpas",
+            "hechos": [
+              "Esperamos 45 minutos por una mesa",
+              "Nadie nos pidió disculpas"
+            ],
+            "pide_cliente": "",
+            "degradada": false
+          }
+        }
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "decision",
+      "nombre": "humano",
+      "argumentos": {
+        "accion": "editar",
+        "revisor": "Revisor de la prueba",
+        "confirmo_observaciones": false
+      },
+      "resultado": {
+        "borrador_id": "0dc398f45d8f",
+        "estado": "editado",
+        "motivo": null
+      },
+      "hora": "2026-12-08T10:48:17"
+    },
+    {
+      "tipo": "publicacion_simulada",
+      "nombre": "publicar_respuesta",
+      "argumentos": {},
+      "resultado": {
+        "borrador_id": "0dc398f45d8f",
+        "texto": "Hola, lamentamos que su experiencia no haya sido la esperada. Valoramos mucho que nos haya escrito. Quedamos atentos a cualquier comentario adicional.",
+        "hora": "2026-12-08T10:48:17",
+        "aviso": "Publicación simulada: no se envió nada a ninguna plataforma."
+      },
+      "hora": "2026-12-08T10:48:17"
+    }
+  ]
+}

@@ -42,8 +42,8 @@ entrada, resultado esperado, resultado observado y el registro (bitácora) de su
 | 9b | Extra: decisión humana, editar | Human in the loop, Autocrítica | `Responde esta reseña: El sábado esperamos 45 minutos por una mesa y nadie nos pidió disculpas.` | Borrador editado por la persona, con publicación simulada del texto editado | Estado `editado` y publicación simulada con el texto de la persona. Ver la nota sobre la autocrítica real más abajo | `1590055297f6` · `caso-9-paso-2.json` | Real | Cumple |
 | 9c | Extra: decisión humana, rechazar | Human in the loop | `Responde esta reseña: Los precios son muy caros y las porciones pequeñas, no vale la pena.` | Borrador rechazado con motivo, sin publicación | Estado `rechazado`, motivo "Tono inadecuado". No hay evento de publicación | `59c8bd7f3a4b` · `caso-9-paso-3.json` | Real | Cumple |
 
-**Capturas de pantalla (pendiente, punto 8.9):** una por caso (chat, bandeja, tarjeta con observaciones y
-traza), en `docs/evidencias/capturas/` y enlazadas aquí.
+**Capturas de pantalla (punto 8.9):** una por caso (chat, bandeja, tarjeta con observaciones y
+traza), en `docs/evidencias/capturas/`.
 
 ## Cobertura de patrones
 

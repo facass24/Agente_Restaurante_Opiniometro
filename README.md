@@ -183,7 +183,7 @@ Las rutas del Opiniómetro (`/api/v1/predict`, `/metrics`, `/health`, lotes) sig
 | `tests/agente/` | Pruebas del agente (incluye la matriz de la fase 8) |
 | `docs/pruebas/casos.json` | Entradas exactas de los 9 casos de prueba |
 | `docs/evidencias/` | Bitácoras de la ejecución real de los casos |
-| `docs/matriz_pruebas.md` | Matriz de pruebas: entrada, esperado, observado y registro |
+| `docs/pruebas/matriz_pruebas.md` | Matriz de pruebas: entrada, esperado, observado y registro |
 | `scripts/` | `casos.py`, `ejecutar_casos.py` y `resumen_metricas.py` |
 
 ## Pruebas y evidencias

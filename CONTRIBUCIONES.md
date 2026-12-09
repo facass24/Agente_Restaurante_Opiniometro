@@ -26,7 +26,7 @@ agente lo usa como herramienta.
 
 **Autora:** Fabiola Marioma Quispe Lero. Todo lo que está en `agente/`, en las rutas
 `/api/v1/agente/*`, en los componentes del agente del frontend, en `tests/agente/`, en `scripts/` y
-en `docs/pruebas/`, `docs/evidencias/` y `docs/matriz_pruebas.md` es trabajo individual posterior a
+en `docs/pruebas/`, `docs/evidencias/` y `docs/pruebas/matriz_pruebas.md` es trabajo individual posterior a
 la versión base.
 
 ### Qué se construyó
@@ -49,7 +49,7 @@ agénticos: Router, Tool use, Prompt chaining, Autocrítica y Human in the loop.
 | 5. Cadena de redacción | Prompt chaining en tres eslabones (extraer la queja, redactar, verificar) con compuertas de código; verificación en dos capas (palabras de riesgo en código y LLM ligero); autocrítica: reescribe una vez y, si vuelve a fallar, pasa a la persona "con observaciones"; políticas de redacción en un único archivo | `agente/cadena.py`, `politicas.py` |
 | 6. Aprobación humana | Human in the loop: estados pendiente, aprobada, editada y rechazada; almacén de borradores (un JSON por borrador); orden de la bandeja (urgentes primero); revisión de un texto editado sin usar el LLM; publicación simulada; endpoints de borradores, verificación, decisión y traza | `agente/aprobacion.py`, `borradores.py`, `publicacion.py` |
 | 7. Frontend | Pestaña **Agente** en la interfaz: chat, bandeja de borradores, tarjeta de aprobación con observaciones y decisión, marca de urgencia, traza de la ruta seguida y alertas de sucursal | `frontend/src/components/AgenteResenas.jsx`, `ChatAgente.jsx`, `BandejaBorradores.jsx`, `TarjetaAprobacion.jsx`, `TrazaAgente.jsx`, `AlertasSucursal.jsx`, `frontend/src/services/agenteUtil.js` |
-| 8. Pruebas y evidencias | Matriz de 9 casos (5 obligatorios y 4 extra) con las entradas en un solo archivo; ejecución en dos modos (simulado y real); script de línea de comandos que imprime la tabla con el identificador de cada ejecución; una prueba automática por caso; ejecución real con Groq y bitácoras guardadas como evidencia; fallo del servicio de predicción provocado con un servicio que lanza error, sin tocar el código del proyecto; script de métricas (llamadas, tokens, tiempo y porcentaje de caché); documento de la matriz y revisión crítica de limitaciones | `docs/pruebas/casos.json`, `scripts/casos.py`, `scripts/ejecutar_casos.py`, `scripts/resumen_metricas.py`, `tests/agente/test_matriz.py`, `docs/evidencias/`, `docs/matriz_pruebas.md` |
+| 8. Pruebas y evidencias | Matriz de 9 casos (5 obligatorios y 4 extra) con las entradas en un solo archivo; ejecución en dos modos (simulado y real); script de línea de comandos que imprime la tabla con el identificador de cada ejecución; una prueba automática por caso; ejecución real con Groq y bitácoras guardadas como evidencia; fallo del servicio de predicción provocado con un servicio que lanza error, sin tocar el código del proyecto; script de métricas (llamadas, tokens, tiempo y porcentaje de caché); documento de la matriz y revisión crítica de limitaciones | `docs/pruebas/casos.json`, `scripts/casos.py`, `scripts/ejecutar_casos.py`, `scripts/resumen_metricas.py`, `tests/agente/test_matriz.py`, `docs/evidencias/`, `docs/pruebas/matriz_pruebas.md` |
 | 9. Entrega | README centrado en el agente, este archivo, informe con la declaración de uso de IA y ensayo de la defensa | `README.md`, `CONTRIBUCIONES.md` |
 
 ### Decisiones propias
